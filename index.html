@@ -302,10 +302,6 @@
       </button>
     </div>
 
-    <div class="mini-sum" style="margin-top:18px">
-      <div class="ms"><div class="l">Gastado hoy</div><div class="v" id="sumHoy">RD$0</div></div>
-      <div class="ms"><div class="l">Esta semana</div><div class="v" id="sumSem">RD$0</div></div>
-    </div>
 
     <div class="backup-reminder" id="backupReminder" hidden>
       <span id="brText"></span>
@@ -510,7 +506,7 @@
   var curY = 2026, curM = 11; // mes mostrado (0-base). 11 = diciembre
   var ACT_Y = 2026, ACT_M = 11; // mes ACTUAL real (editable). Los anteriores son solo-consulta.
   var lastBackupCount = 0;
-  var DEBT = "finanzas_deuda_v16";
+  var DEBT = "finanzas_deuda_v17";
   var HIST = "finanzas_historial_v1";
   var SNAP = "finanzas_snapshots_v1";
   var histDeuda = {}; // { "2026-11": 4221766, ... } deuda total registrada por mes
@@ -558,6 +554,35 @@
     try { var d = localStorage.getItem(DEBT); if(d){ var dd=JSON.parse(d); if(dd.prestamos) prestamos=dd.prestamos; if(dd.tarjetas) tarjetas=dd.tarjetas; if(dd.casa!=null) casa=dd.casa; } } catch(e){}
     try { var h = localStorage.getItem(HIST); if(h) histDeuda = JSON.parse(h)||{}; } catch(e){ histDeuda={}; }
     try { var sn = localStorage.getItem(SNAP); if(sn) snapshots = JSON.parse(sn)||{}; } catch(e){ snapshots={}; }
+    // Semilla: foto de noviembre 2026 (último estado del mes) si no existe ya
+    if(!snapshots["2026-11"]){
+      snapshots["2026-11"] = {
+        prestamos: [
+          {nombre:"Scotia Prest",tasa:"20.0%",deuda:366147,cuota:12895},
+          {nombre:"Scotia cuotas",tasa:"20.0%",deuda:56693,cuota:3856},
+          {nombre:"Reservas Pres T",tasa:"—",deuda:279322,cuota:11774},
+          {nombre:"BHD Credimas",tasa:"—",deuda:64003,cuota:4738},
+          {nombre:"BHD crediclicl",tasa:"19.2%",deuda:434469,cuota:13719},
+          {nombre:"BHD Prest 6931",tasa:"23.5%",deuda:333233,cuota:11616},
+          {nombre:"BHD Prest 2587",tasa:"24.0%",deuda:428315,cuota:17017},
+          {nombre:"BHD Prest 3861",tasa:"17.0%",deuda:559018,cuota:16694},
+          {nombre:"BHD Prest 5281",tasa:"16.8%",deuda:501732,cuota:12841},
+          {nombre:"BHD Prest 9785",tasa:"18.0%",deuda:855708,cuota:22791}
+        ],
+        tarjetas: [
+          {nombre:"Qik T",tasa:"60%",deuda:7000,cuota:0},
+          {nombre:"BHD T",tasa:"60%",deuda:48130,cuota:16637},
+          {nombre:"BHD T USD",tasa:"60%",deuda:350,cuota:21490},
+          {nombre:"Scotia T",tasa:"60%",deuda:1300,cuota:1300},
+          {nombre:"Reservas T",tasa:"60%",deuda:323656,cuota:23693}
+        ],
+        calAmts: {c1:12895,c2:0,c3:13719,c4:11616,c5:17017,c6:16694,c7:4738,c8:16637,c9:21490,c10:12841,c11:23693,c12:11774,c13:22791,c14:1300,c15:3856},
+        calDays: {c1:1,c2:2,c3:6,c4:9,c5:12,c6:12,c7:16,c8:16,c9:16,c10:20,c11:21,c12:21,c13:22,c14:27,c15:27},
+        calNames: {c1:"Scotia Prest",c2:"Qik T",c3:"BHD crediclicl",c4:"BHD Prest 6931",c5:"BHD Prest 2587",c6:"BHD Prest 3861",c7:"BHD Credimas",c8:"BHD T",c9:"BHD T USD",c10:"BHD Prest 5281",c11:"Reservas T",c12:"Reservas Pres",c13:"BHD Prest 9785",c14:"Scotia T",c15:"Scotia cuotas"},
+        paid: {}
+      };
+      try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); } catch(e){}
+    }
   }
   function save(){ localStorage.setItem(STORE, JSON.stringify(expenses)); }
   function savePaid(){ try { localStorage.setItem(PAID, JSON.stringify(paid)); } catch(e){} }
@@ -977,19 +1002,7 @@
   }
 
   // ---- Resumen hoy/semana (sobre el mes real, independiente del mes mostrado) ----
-  function renderMiniSum(){
-    var now = new Date(), tIso = todayISO();
-    var startWeek = new Date(now); startWeek.setDate(now.getDate() - 6); startWeek.setHours(0,0,0,0);
-    var hoy = 0, sem = 0;
-    expenses.forEach(function(e){
-      if(!e.date) return;
-      if(e.date === tIso) hoy += e.amt;
-      var d = new Date(e.date + "T00:00:00");
-      if(d >= startWeek && d <= now) sem += e.amt;
-    });
-    document.getElementById("sumHoy").textContent = fmt(hoy);
-    document.getElementById("sumSem").textContent = fmt(sem);
-  }
+  function renderMiniSum(){ /* removido: Gastado hoy / Esta semana */ }
 
   // ---- Recordatorio de respaldo ----
   function renderBackupReminder(){

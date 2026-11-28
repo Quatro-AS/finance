@@ -205,6 +205,18 @@
   .progreso .prog-l { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
   .progreso .prog-v { font-size: 1.5rem; font-weight: 800; color: var(--c-gasto); margin-top: 3px; }
   .progreso .prog-sub { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+  .comparativa { margin: 4px 18px 18px; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); }
+  .comp-title { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .comp-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .88rem; }
+  .comp-row:last-child { border-bottom: none; }
+  .comp-row .cl { font-weight: 600; }
+  .comp-row .cvals { text-align: right; }
+  .comp-row .cvals .antes { color: var(--muted); font-size: .78rem; }
+  .comp-row .cvals .delta { font-weight: 700; margin-left: 8px; }
+  .comp-row .cvals .baja { color: var(--c-gasto); }
+  .comp-row .cvals .sube { color: var(--c-tarj); }
+  .modo-consulta .cell-editable, .modo-consulta td.edit { pointer-events: none; }
+  .consulta-banner { margin: 0 18px 12px; padding: 10px 14px; border-radius: 10px; background: var(--soft-pagado); color: var(--accent); font-size: .82rem; font-weight: 600; text-align: center; }
   .exp-item .epago { font-size: .68rem; color: var(--muted); flex: none; }
   .table-actions { display: flex; gap: 8px; padding: 12px 18px; flex-wrap: wrap; }
   .table-actions button { flex: 1; min-width: 130px; padding: 11px; border-radius: 11px; font-weight: 600; font-size: .86rem; cursor: pointer; font-family: var(--font-body); }
@@ -444,6 +456,10 @@
         <div class="prog-v" id="progValor">—</div>
         <div class="prog-sub" id="progSub"></div>
       </div>
+      <div class="comparativa" id="comparativa" hidden>
+        <div class="comp-title">Comparación con el mes anterior</div>
+        <div id="compBody"></div>
+      </div>
     </div>
   </div>
 
@@ -491,11 +507,15 @@
   var cats = ["Comida","Combustible","Digital","Servicios","Casa","Otros"];
   var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   var expenses = [], paid = {}, pendingPhoto = null, editingId = null;
-  var curY = 2026, curM = 11; // noviembre (0-base) = mes activo mostrado
+  var curY = 2026, curM = 11; // mes mostrado (0-base). 11 = diciembre
+  var ACT_Y = 2026, ACT_M = 11; // mes ACTUAL real (editable). Los anteriores son solo-consulta.
   var lastBackupCount = 0;
-  var DEBT = "finanzas_deuda_v15";
+  var DEBT = "finanzas_deuda_v16";
   var HIST = "finanzas_historial_v1";
+  var SNAP = "finanzas_snapshots_v1";
   var histDeuda = {}; // { "2026-11": 4221766, ... } deuda total registrada por mes
+  var snapshots = {}; // { "2026-11": { prestamos:[...], tarjetas:[...], calAmts:{...}, paid:{...} } } fotos por mes
+  var verMes = true; // true = mostrando el mes actual (editable); false = consultando un mes pasado
 
   // Datos editables de deuda (valores por defecto)
   var prestamos = [
@@ -537,11 +557,28 @@
     try { var mt = localStorage.getItem(META); if(mt){ var o=JSON.parse(mt); if(o&&o.lastBackupCount!=null) lastBackupCount=o.lastBackupCount; } } catch(e){}
     try { var d = localStorage.getItem(DEBT); if(d){ var dd=JSON.parse(d); if(dd.prestamos) prestamos=dd.prestamos; if(dd.tarjetas) tarjetas=dd.tarjetas; if(dd.casa!=null) casa=dd.casa; } } catch(e){}
     try { var h = localStorage.getItem(HIST); if(h) histDeuda = JSON.parse(h)||{}; } catch(e){ histDeuda={}; }
+    try { var sn = localStorage.getItem(SNAP); if(sn) snapshots = JSON.parse(sn)||{}; } catch(e){ snapshots={}; }
   }
   function save(){ localStorage.setItem(STORE, JSON.stringify(expenses)); }
   function savePaid(){ try { localStorage.setItem(PAID, JSON.stringify(paid)); } catch(e){} }
   function saveMeta(){ try { localStorage.setItem(META, JSON.stringify({ lastBackupCount: lastBackupCount })); } catch(e){} }
   function saveDebt(){ try { localStorage.setItem(DEBT, JSON.stringify({ prestamos:prestamos, tarjetas:tarjetas, casa:casa })); } catch(e){} }
+  function saveSnapshots(){ try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); } catch(e){} }
+
+  // Guarda una "foto" solo-lectura del mes actual (deudas + calendario + pagos marcados)
+  function guardarSnapshot(){
+    var k = monthKey(ACT_Y, ACT_M);
+    snapshots[k] = {
+      prestamos: JSON.parse(JSON.stringify(prestamos)),
+      tarjetas: JSON.parse(JSON.stringify(tarjetas)),
+      calAmts: JSON.parse(JSON.stringify(calAmts)),
+      calDays: JSON.parse(JSON.stringify(calDays)),
+      calNames: JSON.parse(JSON.stringify(calNames)),
+      paid: JSON.parse(JSON.stringify(paid))
+    };
+    saveSnapshots();
+  }
+  function esMesActual(){ return (curY===ACT_Y && curM===ACT_M); }
 
   function fmtNum(n){ return Math.round(n).toLocaleString("en-US"); }
   function parseNum(s){ var n = parseFloat(String(s).replace(/[^0-9.\-]/g,"")); return isNaN(n)?0:n; }
@@ -615,6 +652,38 @@
     poblarMediosPago();
     renderProgreso(total);
     renderCuadre(necesidad);
+    renderComparativa(p.totD, t.totD, total);
+    // si estamos en el mes actual, mantener la foto al día
+    if(esMesActual()){ guardarVivo(); guardarSnapshot(); }
+  }
+
+  // Compara la deuda del mes mostrado con la del mes anterior (por categoría)
+  function renderComparativa(prestD, tarjD, total){
+    var el = document.getElementById("comparativa");
+    // mes anterior
+    var pm = curM-1, py = curY; if(pm<0){ pm=11; py--; }
+    var kPrev = monthKey(py, pm);
+    var snapPrev = snapshots[kPrev];
+    if(!snapPrev){ el.hidden = true; return; }
+    var prevPrest = snapPrev.prestamos.reduce(function(s,x){return s+x.deuda;},0);
+    var prevTarj = snapPrev.tarjetas.reduce(function(s,x){return s+x.deuda;},0);
+    var prevTotal = prevPrest + prevTarj;
+    function fila(nombre, antes, ahora){
+      var dif = ahora - antes;
+      var cls = dif < 0 ? "baja" : (dif > 0 ? "sube" : "");
+      var signo = dif < 0 ? "−" : (dif > 0 ? "+" : "");
+      var deltaTxt = dif===0 ? "igual" : (signo + fmt(Math.abs(dif)));
+      return '<div class="comp-row"><span class="cl">'+nombre+'</span>' +
+        '<span class="cvals"><span class="antes">'+fmt(antes)+' → '+fmt(ahora)+'</span>' +
+        '<span class="delta '+cls+'">'+deltaTxt+'</span></span></div>';
+    }
+    document.getElementById("compBody").innerHTML =
+      fila("Préstamos", prevPrest, prestD) +
+      fila("Tarjetas", prevTarj, tarjD) +
+      fila("Total", prevTotal, total);
+    document.querySelector("#comparativa .comp-title").textContent =
+      "Deuda: " + MESES[pm] + " → " + MESES[curM];
+    el.hidden = false;
   }
 
   // Validación: el "pago del mes" (cuotas de la app) vs el total del calendario
@@ -776,12 +845,57 @@
   document.getElementById("backBtn").addEventListener("click", function(){ go("home"); });
 
   // ---- Mes ----
-  function updateMonthLabel(){ document.getElementById("mLabel").textContent = MESES[curM] + " " + curY; }
+  // datos vivos del mes actual (para restaurar al volver de una consulta)
+  var vivoPrest=null, vivoTarj=null, vivoCalA=null, vivoCalD=null, vivoCalN=null, vivoPaid=null;
+  function guardarVivo(){
+    vivoPrest=prestamos; vivoTarj=tarjetas; vivoCalA=calAmts; vivoCalD=calDays; vivoCalN=calNames; vivoPaid=paid;
+  }
+  function restaurarVivo(){
+    if(vivoPrest){ prestamos=vivoPrest; tarjetas=vivoTarj; calAmts=vivoCalA; calDays=vivoCalD; calNames=vivoCalN; paid=vivoPaid; }
+  }
+  function updateMonthLabel(){
+    document.getElementById("mLabel").textContent = MESES[curM] + " " + curY + (verMes ? "" : " (consulta)");
+  }
+  function cargarMesMostrado(){
+    var k = monthKey(curY, curM);
+    if(curY===ACT_Y && curM===ACT_M){
+      // mes actual: datos vivos, editable
+      verMes = true;
+      restaurarVivo();
+    } else if(snapshots[k]){
+      // mes pasado con foto: solo lectura
+      verMes = false;
+      var sn = snapshots[k];
+      prestamos = JSON.parse(JSON.stringify(sn.prestamos));
+      tarjetas = JSON.parse(JSON.stringify(sn.tarjetas));
+      calAmts = JSON.parse(JSON.stringify(sn.calAmts));
+      calDays = JSON.parse(JSON.stringify(sn.calDays||{}));
+      calNames = JSON.parse(JSON.stringify(sn.calNames||{}));
+      paid = JSON.parse(JSON.stringify(sn.paid||{}));
+    } else {
+      // mes sin datos
+      verMes = false;
+      prestamos = []; tarjetas = []; calAmts = {}; calDays = {}; calNames = {}; paid = {};
+    }
+    aplicarModoConsulta();
+  }
+  // bloquea/desbloquea la edición según si es consulta
+  function aplicarModoConsulta(){
+    var ro = !verMes; // read-only
+    var app = document.querySelector(".app");
+    app.classList.toggle("modo-consulta", ro);
+    // ocultar botones de edición en consulta
+    ["addPrest","addTarj","pastePrest","pasteTarj"].forEach(function(id){
+      var b=document.getElementById(id); if(b) b.style.display = ro ? "none" : "";
+    });
+  }
   function changeMonth(delta){
     curM += delta;
     if(curM > 11){ curM = 0; curY++; } if(curM < 0){ curM = 11; curY--; }
     cancelEditing();
-    updateMonthLabel(); renderGastos();
+    cargarMesMostrado();
+    updateMonthLabel();
+    renderDebt(); renderCalFromData(); renderGastos();
   }
   document.getElementById("mPrev").addEventListener("click", function(){ changeMonth(-1); });
   document.getElementById("mNext").addEventListener("click", function(){ changeMonth(1); });
@@ -802,9 +916,49 @@
     var heroSub = document.getElementById("heroSub");
     if(heroSub) heroSub.textContent = (pagado>0 ? ("pagado " + fmt(pagado) + " de " + fmt(total)) : ("de " + fmt(total) + " del mes"));
   }
-  Array.prototype.forEach.call(document.querySelectorAll(".cal-row"), function(row){
-    row.addEventListener("click", function(){ var id=row.getAttribute("data-id"); paid[id]=!paid[id]; savePaid(); renderCal(); renderAlerts(); });
-  });
+  // meses cortos para etiquetas
+  var MESC = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  // Reconstruye las filas del calendario desde calAmts/calDays/calNames (para snapshots y mes actual)
+  function renderCalFromData(){
+    var cont = document.getElementById("calList");
+    cont.innerHTML = "";
+    var ids = Object.keys(calAmts);
+    if(ids.length===0){
+      cont.innerHTML = '<div class="empty">Sin datos de pagos para este mes.</div>';
+      document.getElementById("calPaid").textContent = fmt(0);
+      document.getElementById("calPend").textContent = fmt(0);
+      document.getElementById("hPagado").textContent = fmt(0);
+      document.getElementById("heroPend").textContent = fmt(0);
+      return;
+    }
+    // ordenar por día (los sin fecha al final)
+    ids.sort(function(a,b){
+      var da=calDays[a], db=calDays[b];
+      if(da===null||da===undefined) da=99;
+      if(db===null||db===undefined) db=99;
+      return da-db;
+    });
+    var mc = MESC[curM];
+    ids.forEach(function(id){
+      var dia = calDays[id];
+      var diaTxt = (dia===null||dia===undefined) ? "—" : dia;
+      var nombre = calNames[id] || id;
+      var esTarj = /^(Qik|BHD T|Scotia T|Reservas T)/.test(nombre) || /\bT\b|USD/.test(nombre);
+      var cls = esTarj ? "t-tarj" : "t-prest";
+      var row = document.createElement("div");
+      row.className = "cal-row " + cls + (paid[id]?" paid":"");
+      row.setAttribute("data-id", id);
+      row.innerHTML = '<span class="date"><span class="d">'+diaTxt+'</span><span class="m">'+mc+'</span></span>' +
+        '<span class="what"><span class="nm">'+escapeHtml(nombre)+'</span><span class="tag"></span></span>' +
+        '<span class="amt">'+fmtNum(calAmts[id])+'</span><span class="check">✓</span>';
+      row.addEventListener("click", function(){
+        if(!verMes) return; // en consulta no se puede marcar
+        paid[id]=!paid[id]; savePaid(); renderCal(); renderAlerts();
+      });
+      cont.appendChild(row);
+    });
+    renderCal();
+  }
   function renderAlerts(){
     var now = new Date(), alertEl = document.getElementById("calAlert"), upcoming = [];
     Array.prototype.forEach.call(document.querySelectorAll(".cal-row.soon"), function(r){ r.classList.remove("soon"); });
@@ -1140,9 +1294,12 @@
 
   load();
   document.getElementById("eDate").value = todayISO();
+  guardarVivo();            // recordar los datos vivos del mes actual
+  guardarSnapshot();        // guardar/actualizar la foto del mes actual
+  curY = ACT_Y; curM = ACT_M; verMes = true;
   updateMonthLabel();
   renderDebt();
-  renderCal();
+  renderCalFromData();      // calendario generado desde datos (soporta snapshots)
   renderAlerts();
   renderGastos();
 })();

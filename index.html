@@ -394,8 +394,8 @@
       </div>
       <div class="cal-foot">
         <span>Pagado: <b id="calPaid" style="color:var(--c-gasto)">RD$0</b></span>
-        <span>Pendiente: <b id="calPend" style="color:var(--c-pagar)">RD$153,744</b></span>
-        <span>Total: <b style="color:var(--fg)">RD$153,744</b></span>
+        <span>Pendiente: <b id="calPend" style="color:var(--c-pagar)">RD$177,437</b></span>
+        <span>Total: <b style="color:var(--fg)">RD$177,437</b></span>
       </div>
     </div>
   </div>
@@ -506,7 +506,7 @@
   var curY = 2026, curM = 11; // mes mostrado (0-base). 11 = diciembre
   var ACT_Y = 2026, ACT_M = 11; // mes ACTUAL real (editable). Los anteriores son solo-consulta.
   var lastBackupCount = 0;
-  var DEBT = "finanzas_deuda_v20";
+  var DEBT = "finanzas_deuda_v21";
   var HIST = "finanzas_historial_v1";
   var SNAP = "finanzas_snapshots_v2";
   var histDeuda = {}; // { "2026-11": 4221766, ... } deuda total registrada por mes
@@ -531,13 +531,13 @@
     { nombre:"BHD T", tasa:"60%", deuda:69391, cuota:3000 },
     { nombre:"BHD T USD", tasa:"60%", deuda:269, cuota:16517 },
     { nombre:"Scotia T", tasa:"60%", deuda:0, cuota:0 },
-    { nombre:"Reservas T", tasa:"60%", deuda:316064, cuota:0 }
+    { nombre:"Reservas T", tasa:"60%", deuda:316064, cuota:23693 }
   ];
   var casa = 0;
 
-  var calAmts = { c1:12895,c2:7000,c3:13719,c4:11616,c5:16294,c6:16694,c7:4738,c8:3000,c9:16517,c10:12841,c11:22800,c12:3856,c13:11774 };
-  var calDays = { c1:1,c2:1,c3:6,c4:9,c5:12,c6:12,c7:16,c8:16,c9:16,c10:20,c11:26,c12:null,c13:null };
-  var calNames = { c1:"Scotia Prest",c2:"Qik T",c3:"BHD crediclicl",c4:"BHD Prest 6931",c5:"BHD Prest 2587",c6:"BHD Prest 3861",c7:"BHD Credimas",c8:"BHD T",c9:"BHD T USD",c10:"BHD Prest 5281",c11:"BHD Prest 9785",c12:"Scotia cuotas",c13:"Reservas Pres" };
+  var calAmts = { c1:12895,c2:7000,c3:13719,c4:11616,c5:16294,c6:16694,c7:4738,c8:3000,c9:16517,c10:12841,c11:22800,c12:3856,c13:11774 ,c14:23693 };
+  var calDays = { c1:1,c2:1,c3:6,c4:9,c5:12,c6:12,c7:16,c8:16,c9:16,c10:20,c11:26,c12:null,c13:null ,c14:21 };
+  var calNames = { c1:"Scotia Prest",c2:"Qik T",c3:"BHD crediclicl",c4:"BHD Prest 6931",c5:"BHD Prest 2587",c6:"BHD Prest 3861",c7:"BHD Credimas",c8:"BHD T",c9:"BHD T USD",c10:"BHD Prest 5281",c11:"BHD Prest 9785",c12:"Scotia cuotas",c13:"Reservas Pres" ,c14:"Reservas T" };
   var REF_MONTH = 11, REF_YEAR = 2026;
   var titles = { home:"Mis Finanzas", gastos:"Gastos", calendario:"Pagos", prestamos:"Préstamos", tarjetas:"Tarjetas", deuda:"Deuda" };
 

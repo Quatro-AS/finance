@@ -506,7 +506,7 @@
   var curY = 2026, curM = 11; // mes mostrado (0-base). 11 = diciembre
   var ACT_Y = 2026, ACT_M = 11; // mes ACTUAL real (editable). Los anteriores son solo-consulta.
   var lastBackupCount = 0;
-  var DEBT = "finanzas_deuda_v18";
+  var DEBT = "finanzas_deuda_v19";
   var HIST = "finanzas_historial_v1";
   var SNAP = "finanzas_snapshots_v2";
   var histDeuda = {}; // { "2026-11": 4221766, ... } deuda total registrada por mes
@@ -547,9 +547,13 @@
   function escapeHtml(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
   function todayISO(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 
+  function paidKey(y,m){ return "finanzas_pagos_" + y + "-" + (m+1); }
   function load(){
     try { var r = localStorage.getItem(STORE); if(r) expenses = JSON.parse(r)||[]; } catch(e){ expenses=[]; }
-    try { var p = localStorage.getItem(PAID); if(p) paid = JSON.parse(p)||{}; } catch(e){ paid={}; }
+    // limpiar la clave global vieja que hacía que diciembre heredara pagos de noviembre
+    try { localStorage.removeItem("finanzas_pagos_nov_v1"); } catch(e){}
+    // pagos del MES ACTUAL (clave por mes; ya no una sola clave global)
+    try { var p = localStorage.getItem(paidKey(ACT_Y, ACT_M)); paid = p ? (JSON.parse(p)||{}) : {}; } catch(e){ paid={}; }
     try { var mt = localStorage.getItem(META); if(mt){ var o=JSON.parse(mt); if(o&&o.lastBackupCount!=null) lastBackupCount=o.lastBackupCount; } } catch(e){}
     try { var d = localStorage.getItem(DEBT); if(d){ var dd=JSON.parse(d); if(dd.prestamos) prestamos=dd.prestamos; if(dd.tarjetas) tarjetas=dd.tarjetas; if(dd.casa!=null) casa=dd.casa; } } catch(e){}
     try { var h = localStorage.getItem(HIST); if(h) histDeuda = JSON.parse(h)||{}; } catch(e){ histDeuda={}; }
@@ -585,7 +589,7 @@
     }
   }
   function save(){ localStorage.setItem(STORE, JSON.stringify(expenses)); }
-  function savePaid(){ try { localStorage.setItem(PAID, JSON.stringify(paid)); } catch(e){} }
+  function savePaid(){ try { if(esMesActual()) localStorage.setItem(paidKey(ACT_Y, ACT_M), JSON.stringify(paid)); } catch(e){} }
   function saveMeta(){ try { localStorage.setItem(META, JSON.stringify({ lastBackupCount: lastBackupCount })); } catch(e){} }
   function saveDebt(){ try { localStorage.setItem(DEBT, JSON.stringify({ prestamos:prestamos, tarjetas:tarjetas, casa:casa })); } catch(e){} }
   function saveSnapshots(){ try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); } catch(e){} }

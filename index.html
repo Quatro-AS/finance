@@ -506,9 +506,9 @@
   var curY = 2026, curM = 11; // mes mostrado (0-base). 11 = diciembre
   var ACT_Y = 2026, ACT_M = 11; // mes ACTUAL real (editable). Los anteriores son solo-consulta.
   var lastBackupCount = 0;
-  var DEBT = "finanzas_deuda_v17";
+  var DEBT = "finanzas_deuda_v18";
   var HIST = "finanzas_historial_v1";
-  var SNAP = "finanzas_snapshots_v1";
+  var SNAP = "finanzas_snapshots_v2";
   var histDeuda = {}; // { "2026-11": 4221766, ... } deuda total registrada por mes
   var snapshots = {}; // { "2026-11": { prestamos:[...], tarjetas:[...], calAmts:{...}, paid:{...} } } fotos por mes
   var verMes = true; // true = mostrando el mes actual (editable); false = consultando un mes pasado
@@ -579,7 +579,7 @@
         calAmts: {c1:12895,c2:0,c3:13719,c4:11616,c5:17017,c6:16694,c7:4738,c8:16637,c9:21490,c10:12841,c11:23693,c12:11774,c13:22791,c14:1300,c15:3856},
         calDays: {c1:1,c2:2,c3:6,c4:9,c5:12,c6:12,c7:16,c8:16,c9:16,c10:20,c11:21,c12:21,c13:22,c14:27,c15:27},
         calNames: {c1:"Scotia Prest",c2:"Qik T",c3:"BHD crediclicl",c4:"BHD Prest 6931",c5:"BHD Prest 2587",c6:"BHD Prest 3861",c7:"BHD Credimas",c8:"BHD T",c9:"BHD T USD",c10:"BHD Prest 5281",c11:"Reservas T",c12:"Reservas Pres",c13:"BHD Prest 9785",c14:"Scotia T",c15:"Scotia cuotas"},
-        paid: {}
+        paid: {c1:true,c2:true,c3:true,c4:true,c5:true,c6:true,c7:true,c8:true,c9:true,c10:true,c11:true,c12:true,c13:true,c14:true,c15:true}
       };
       try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); } catch(e){}
     }

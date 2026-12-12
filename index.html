@@ -540,7 +540,7 @@
   var curY = 2026, curM = 11; // mes mostrado (0-base). 11 = diciembre
   var ACT_Y = 2026, ACT_M = 11; // mes ACTUAL real (editable). Los anteriores son solo-consulta.
   var lastBackupCount = 0;
-  var DEBT = "finanzas_deuda_v25";
+  var DEBT = "finanzas_deuda_v26";
   var HIST = "finanzas_historial_v1";
   var SNAP = "finanzas_snapshots_v2";
   var histDeuda = {}; // { "2026-11": 4221766, ... } deuda total registrada por mes
@@ -563,7 +563,7 @@
   var tarjetas = [
     { nombre:"Qik T", tasa:"60%", deuda:7000, cuota:7000 },
     { nombre:"BHD T", tasa:"60%", deuda:97814, cuota:56213 },
-    { nombre:"BHD T USD", tasa:"60%", deuda:269, cuota:16517 },
+    { nombre:"BHD T USD (US$269)", tasa:"60%", deuda:16517, cuota:16517 },
     { nombre:"Scotia T", tasa:"60%", deuda:4000, cuota:4000 },
     { nombre:"Reservas T", tasa:"60%", deuda:317495, cuota:23929 }
   ];

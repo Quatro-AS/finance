@@ -630,15 +630,15 @@
       try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); } catch(e){}
     }
     // Semilla: PROYECCIÓN de enero 2027 (si toma el préstamo de 970,000). Se puede editar cuando llegue el mes.
-    if(!snapshots["2027-1"] && !localStorage.getItem("finanzas_seed_ene_v1")){
+    if(!localStorage.getItem("finanzas_seed_ene_v2")){
       snapshots["2027-1"] = {
         proyeccion: true,
         prestamos: [
-          {nombre:"Scotia Prest",tasa:"20.0%",deuda:353446,cuota:12896},
-          {nombre:"BHD crediclicl",tasa:"19.2%",deuda:417309,cuota:13724},
+          {nombre:"Scotia Prest",tasa:"20.0%",deuda:353446,cuota:12895},
+          {nombre:"BHD crediclicl",tasa:"19.2%",deuda:417309,cuota:13719},
           {nombre:"BHD Prest 6931",tasa:"23.5%",deuda:319527,cuota:11616},
           {nombre:"BHD Prest 2587",tasa:"24.0%",deuda:406809,cuota:17017},
-          {nombre:"BHD Prest 3861",tasa:"17.0%",deuda:539860,cuota:16693},
+          {nombre:"BHD Prest 3861",tasa:"17.0%",deuda:539860,cuota:16694},
           {nombre:"BHD Credimas",tasa:"—",deuda:60811,cuota:4738},
           {nombre:"Préstamo Nuevo",tasa:"17.75%",deuda:970000,cuota:25093}
         ],
@@ -648,12 +648,12 @@
           {nombre:"Scotia T",tasa:"60%",deuda:0,cuota:0},
           {nombre:"Reservas T",tasa:"60%",deuda:0,cuota:0}
         ],
-        calAmts: {c1:12896,c2:13724,c3:11616,c4:17017,c5:16693,c6:4738,c7:25093},
+        calAmts: {c1:12895,c2:13719,c3:11616,c4:17017,c5:16694,c6:4738,c7:25093},
         calDays: {c1:1,c2:6,c3:9,c4:12,c5:12,c6:16,c7:1},
         calNames: {c1:"Scotia Prest",c2:"BHD crediclicl",c3:"BHD Prest 6931",c4:"BHD Prest 2587",c5:"BHD Prest 3861",c6:"BHD Credimas",c7:"Préstamo Nuevo"},
         paid: {}
       };
-      try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); localStorage.setItem("finanzas_seed_ene_v1","1"); } catch(e){}
+      try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); localStorage.setItem("finanzas_seed_ene_v2","1"); } catch(e){}
     }
   }
   function save(){ localStorage.setItem(STORE, JSON.stringify(expenses)); }

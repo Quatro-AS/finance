@@ -400,7 +400,7 @@
         <div class="cal-week">Semana 3 · 15–21 dic</div>
         <div class="cal-row t-prest" data-id="c7"><span class="date"><span class="d">16</span><span class="m">dic</span></span><span class="what"><span class="nm">BHD Credimas</span><span class="tag">Préstamo</span></span><span class="amt">4,738</span><span class="check">✓</span></div>
         <div class="cal-row t-tarj" data-id="c8"><span class="date"><span class="d">16</span><span class="m">dic</span></span><span class="what"><span class="nm">BHD T</span><span class="tag">Tarjeta</span></span><span class="amt">3,000</span><span class="check">✓</span></div>
-        <div class="cal-row t-tarj" data-id="c9"><span class="date"><span class="d">16</span><span class="m">dic</span></span><span class="what"><span class="nm">BHD T USD</span><span class="tag">Tarjeta · dólares</span></span><span class="amt">16,517</span><span class="check">✓</span></div>
+        <div class="cal-row t-tarj" data-id="c9"><span class="date"><span class="d">16</span><span class="m">dic</span></span><span class="what"><span class="nm">BHD T USD</span><span class="tag">Tarjeta · US$268.89</span></span><span class="amt">16,765</span><span class="check">✓</span></div>
         <div class="cal-row t-prest" data-id="c10"><span class="date"><span class="d">20</span><span class="m">dic</span></span><span class="what"><span class="nm">BHD Prest 5281</span><span class="tag">Préstamo · 16.8%</span></span><span class="amt">12,841</span><span class="check">✓</span></div>
         <div class="cal-week">Semana 4 · 22–31 dic</div>
         <div class="cal-row t-prest" data-id="c11"><span class="date"><span class="d">26</span><span class="m">dic</span></span><span class="what"><span class="nm">BHD Prest 9785</span><span class="tag">Consolidación · 18%</span></span><span class="amt">22,800</span><span class="check">✓</span></div>
@@ -540,7 +540,7 @@
   var curY = 2026, curM = 11; // mes mostrado (0-base). 11 = diciembre
   var ACT_Y = 2026, ACT_M = 11; // mes ACTUAL real (editable). Los anteriores son solo-consulta.
   var lastBackupCount = 0;
-  var DEBT = "finanzas_deuda_v26";
+  var DEBT = "finanzas_deuda_v27";
   var HIST = "finanzas_historial_v1";
   var SNAP = "finanzas_snapshots_v2";
   var histDeuda = {}; // { "2026-11": 4221766, ... } deuda total registrada por mes
@@ -563,13 +563,13 @@
   var tarjetas = [
     { nombre:"Qik T", tasa:"60%", deuda:7000, cuota:7000 },
     { nombre:"BHD T", tasa:"60%", deuda:97814, cuota:56213 },
-    { nombre:"BHD T USD (US$269)", tasa:"60%", deuda:16517, cuota:16517 },
+    { nombre:"BHD T USD (US$268.89)", tasa:"60%", deuda:16765, cuota:16765 },
     { nombre:"Scotia T", tasa:"60%", deuda:4000, cuota:4000 },
     { nombre:"Reservas T", tasa:"60%", deuda:317495, cuota:23929 }
   ];
   var casa = 0;
 
-  var calAmts = { c1:12895,c2:7000,c3:13719,c4:11616,c5:17017,c6:16694,c7:4738,c8:56213,c9:16517,c10:12841,c11:22791,c12:23929,c13:11774,c14:4000,c15:3856 };
+  var calAmts = { c1:12895,c2:7000,c3:13719,c4:11616,c5:17017,c6:16694,c7:4738,c8:56213,c9:16765,c10:12841,c11:22791,c12:23929,c13:11774,c14:4000,c15:3856 };
   var calDays = { c1:1,c2:1,c3:6,c4:9,c5:12,c6:12,c7:16,c8:16,c9:16,c10:20,c11:26,c12:22,c13:22,c14:28,c15:28 };
   var calNames = { c1:"Scotia Prest",c2:"Qik T",c3:"BHD crediclicl",c4:"BHD Prest 6931",c5:"BHD Prest 2587",c6:"BHD Prest 3861",c7:"BHD Credimas",c8:"BHD T",c9:"BHD T USD",c10:"BHD Prest 5281",c11:"BHD Prest 9785",c12:"Reservas T",c13:"Reservas Pres",c14:"Scotia T",c15:"Scotia cuotas" };
   var REF_MONTH = 11, REF_YEAR = 2026;

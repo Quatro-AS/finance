@@ -409,7 +409,7 @@
       <div class="cal-foot">
         <span>Pagado: <b id="calPaid" style="color:var(--c-gasto)">RD$0</b></span>
         <span>Pendiente: <b id="calPend" style="color:var(--c-pagar)">RD$177,437</b></span>
-        <span>Total: <b style="color:var(--fg)">RD$177,437</b></span>
+        <span>Total: <b id="calTotal" style="color:var(--fg)">RD$0</b></span>
       </div>
     </div>
   </div>
@@ -560,16 +560,16 @@
   ];
   var tarjetas = [
     { nombre:"Qik T", tasa:"60%", deuda:7000, cuota:7000 },
-    { nombre:"BHD T", tasa:"60%", deuda:97814, cuota:72730 },
-    { nombre:"BHD T USD", tasa:"60%", deuda:269, cuota:0 },
+    { nombre:"BHD T", tasa:"60%", deuda:97814, cuota:56213 },
+    { nombre:"BHD T USD", tasa:"60%", deuda:269, cuota:16517 },
     { nombre:"Scotia T", tasa:"60%", deuda:4000, cuota:4000 },
     { nombre:"Reservas T", tasa:"60%", deuda:317495, cuota:23929 }
   ];
   var casa = 0;
 
-  var calAmts = { c1:12895,c2:7000,c3:13719,c4:11616,c5:17017,c6:16694,c7:4738,c8:72730,c9:12841,c10:22800,c11:4000,c12:3856,c13:11774,c14:23929 };
-  var calDays = { c1:1,c2:1,c3:6,c4:9,c5:12,c6:12,c7:16,c8:16,c9:20,c10:26,c11:28,c12:28,c13:22,c14:22 };
-  var calNames = { c1:"Scotia Prest",c2:"Qik T",c3:"BHD crediclicl",c4:"BHD Prest 6931",c5:"BHD Prest 2587",c6:"BHD Prest 3861",c7:"BHD Credimas",c8:"BHD T",c9:"BHD Prest 5281",c10:"BHD Prest 9785",c11:"Scotia T",c12:"Scotia cuotas",c13:"Reservas Pres",c14:"Reservas T" };
+  var calAmts = { c1:12895,c2:7000,c3:13719,c4:11616,c5:17017,c6:16694,c7:4738,c8:56213,c9:16517,c10:12841,c11:22791,c12:23929,c13:11774,c14:4000,c15:3856 };
+  var calDays = { c1:1,c2:1,c3:6,c4:9,c5:12,c6:12,c7:16,c8:16,c9:16,c10:20,c11:26,c12:22,c13:22,c14:28,c15:28 };
+  var calNames = { c1:"Scotia Prest",c2:"Qik T",c3:"BHD crediclicl",c4:"BHD Prest 6931",c5:"BHD Prest 2587",c6:"BHD Prest 3861",c7:"BHD Credimas",c8:"BHD T",c9:"BHD T USD",c10:"BHD Prest 5281",c11:"BHD Prest 9785",c12:"Reservas T",c13:"Reservas Pres",c14:"Scotia T",c15:"Scotia cuotas" };
   var REF_MONTH = 11, REF_YEAR = 2026;
   var titles = { home:"Mis Finanzas", gastos:"Gastos", calendario:"Pagos", prestamos:"Préstamos", tarjetas:"Tarjetas", deuda:"Deuda" };
 
@@ -586,6 +586,14 @@
     try { localStorage.removeItem("finanzas_pagos_nov_v1"); } catch(e){}
     // pagos del MES ACTUAL (clave por mes; ya no una sola clave global)
     try { var p = localStorage.getItem(paidKey(ACT_Y, ACT_M)); paid = p ? (JSON.parse(p)||{}) : {}; } catch(e){ paid={}; }
+    // Semilla única: pagos ya hechos en diciembre (filas sombreadas en el Excel). Solo una vez.
+    try {
+      if(ACT_Y===2026 && ACT_M===11 && !localStorage.getItem("finanzas_seed_dic_v1")){
+        paid = { c1:true, c2:true, c3:true, c4:true, c5:true, c6:true };
+        localStorage.setItem(paidKey(ACT_Y, ACT_M), JSON.stringify(paid));
+        localStorage.setItem("finanzas_seed_dic_v1", "1");
+      }
+    } catch(e){}
     try { var mt = localStorage.getItem(META); if(mt){ var o=JSON.parse(mt); if(o&&o.lastBackupCount!=null) lastBackupCount=o.lastBackupCount; } } catch(e){}
     try { var d = localStorage.getItem(DEBT); if(d){ var dd=JSON.parse(d); if(dd.prestamos) prestamos=dd.prestamos; if(dd.tarjetas) tarjetas=dd.tarjetas; if(dd.casa!=null) casa=dd.casa; } } catch(e){}
     try { var h = localStorage.getItem(HIST); if(h) histDeuda = JSON.parse(h)||{}; } catch(e){ histDeuda={}; }
@@ -980,6 +988,7 @@
     });
     document.getElementById("calPaid").textContent = fmt(pagado);
     document.getElementById("calPend").textContent = fmt(total - pagado);
+    var ct = document.getElementById("calTotal"); if(ct) ct.textContent = fmt(total);
     document.getElementById("hPagado").textContent = fmt(pagado);
     document.getElementById("heroPend").textContent = fmt(total - pagado);
     var heroSub = document.getElementById("heroSub");

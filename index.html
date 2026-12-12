@@ -215,6 +215,19 @@
   .comp-row .cvals .delta { font-weight: 700; margin-left: 8px; }
   .comp-row .cvals .baja { color: var(--c-gasto); }
   .comp-row .cvals .sube { color: var(--c-tarj); }
+  .proyeccion { margin: 4px 18px 18px; padding: 16px; border-radius: 14px; background: var(--soft-prest); border: 1px solid var(--line); }
+  .proy-title { font-size: .82rem; font-weight: 800; color: var(--text); margin-bottom: 3px; }
+  .proy-sub { font-size: .72rem; color: var(--muted); margin-bottom: 12px; }
+  .proy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .proy-cell { background: var(--surface); border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 2px; }
+  .proy-cell.good { background: var(--soft-gasto); }
+  .proy-cell .pl { font-size: .68rem; color: var(--muted); font-weight: 600; }
+  .proy-cell .pv { font-size: .98rem; font-weight: 800; }
+  .proy-ahorro { background: var(--surface); border-radius: 10px; padding: 10px 12px; font-size: .82rem; text-align: center; margin-bottom: 12px; }
+  .proy-det { font-size: .76rem; }
+  .proy-det-title { font-weight: 700; color: var(--muted); margin: 8px 0 3px; text-transform: uppercase; letter-spacing: .04em; font-size: .68rem; }
+  .proy-det-list { color: var(--text); line-height: 1.5; }
+  .proy-nota { margin-top: 12px; font-size: .74rem; color: var(--muted); background: var(--soft-pagar); border-radius: 8px; padding: 8px 10px; }
   .modo-consulta .cell-editable, .modo-consulta td.edit { pointer-events: none; }
   .consulta-banner { margin: 0 18px 12px; padding: 10px 14px; border-radius: 10px; background: var(--soft-pagado); color: var(--accent); font-size: .82rem; font-weight: 600; text-align: center; }
   .exp-item .epago { font-size: .68rem; color: var(--muted); flex: none; }
@@ -227,7 +240,8 @@
   .debt-tile { background: var(--surface-2); border-radius: 12px; padding: 14px; }
   .debt-tile.full { grid-column: 1 / -1; }
   .debt-tile .dl { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
-  .debt-tile .dv { font-size: 1.4rem; font-weight: 800; margin-top: 3px; letter-spacing: -.01em; }
+  .debt-tile .dv { font-size: clamp(1.05rem, 5.2vw, 1.4rem); font-weight: 800; margin-top: 3px; letter-spacing: -.02em; white-space: nowrap; }
+  .debt-tile.total .dv { font-size: clamp(1.3rem, 7vw, 1.8rem); }
   .debt-tile.total .dv { color: var(--c-deuda); } .debt-tile.prest .dv { color: var(--c-prest); } .debt-tile.tarj .dv { color: var(--c-tarj); }
 
   .backup-btns { display: flex; gap: 8px; padding: 14px 18px; border-top: 1px solid var(--line); }
@@ -456,6 +470,24 @@
         <div class="comp-title">Comparación con el mes anterior</div>
         <div id="compBody"></div>
       </div>
+      <div class="proyeccion" id="proyEnero" hidden>
+        <div class="proy-title">📊 Proyección enero (si tomas el préstamo)</div>
+        <div class="proy-sub">Préstamo nuevo: RD$970,000 al 17.75% · 5 años · cuota RD$25,093</div>
+        <div class="proy-grid">
+          <div class="proy-cell"><span class="pl">Pago mensual hoy (dic)</span><span class="pv">RD$165,156</span></div>
+          <div class="proy-cell good"><span class="pl">Pago mensual enero</span><span class="pv">RD$101,777</span></div>
+          <div class="proy-cell"><span class="pl">Deuda hoy</span><span class="pv">RD$4,239,375</span></div>
+          <div class="proy-cell good"><span class="pl">Deuda enero</span><span class="pv">RD$3,067,762</span></div>
+        </div>
+        <div class="proy-ahorro">✅ Sueltas <b>RD$63,379 menos cada mes</b> y bajas la deuda <b>RD$1.17M</b></div>
+        <div class="proy-det">
+          <div class="proy-det-title">Cancelas con el préstamo:</div>
+          <div class="proy-det-list">Reservas T · BHD Prest 2587 · BHD T · Qik · Scotia T · Scotia cuotas · Reservas Pres · BHD 5281 · BHD 9785</div>
+          <div class="proy-det-title">Quedan activos (6 préstamos · RD$76,684/mes):</div>
+          <div class="proy-det-list">Scotia Prest · BHD crediclicl · BHD 6931 · BHD 2587(nuevo) · BHD 3861 · BHD Credimas</div>
+        </div>
+        <div class="proy-nota">⚠️ Confirma con el banco: plazo real (5 años) y qué pasa con la tasa después de 3 años fija.</div>
+      </div>
     </div>
   </div>
 
@@ -682,8 +714,16 @@
     renderProgreso(total);
     renderCuadre(necesidad);
     renderComparativa(p.totD, t.totD, total);
+    renderProyEnero();
     // si estamos en el mes actual, mantener la foto al día
     if(esMesActual()){ guardarVivo(); guardarSnapshot(); }
+  }
+
+  // Proyección de enero (solo visible en el mes vivo, diciembre 2026)
+  function renderProyEnero(){
+    var el = document.getElementById("proyEnero");
+    if(!el) return;
+    el.hidden = !(curY===2026 && curM===11);
   }
 
   // Compara la deuda del mes mostrado con la del mes anterior (por categoría)

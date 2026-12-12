@@ -215,6 +215,7 @@
   .comp-row .cvals .delta { font-weight: 700; margin-left: 8px; }
   .comp-row .cvals .baja { color: var(--c-gasto); }
   .comp-row .cvals .sube { color: var(--c-tarj); }
+  .proy-banner { margin: 0 14px 8px; padding: 10px 14px; border-radius: 10px; background: var(--soft-prest); border: 1px solid var(--accent); font-size: .78rem; line-height: 1.4; color: var(--text); }
   .proyeccion { margin: 4px 18px 18px; padding: 16px; border-radius: 14px; background: var(--soft-prest); border: 1px solid var(--line); }
   .proy-title { font-size: .82rem; font-weight: 800; color: var(--text); margin-bottom: 3px; }
   .proy-sub { font-size: .72rem; color: var(--muted); margin-bottom: 12px; }
@@ -285,6 +286,7 @@
     <span class="mlabel" id="mLabel">diciembre 2026</span>
     <button id="mNext" aria-label="Mes siguiente">›</button>
   </div>
+  <div class="proy-banner" id="proyBanner" hidden>📊 Proyección: así quedaría el mes <b>si tomas el préstamo</b> de RD$970,000. No son pagos reales todavía.</div>
 
   <!-- INICIO -->
   <div class="view active" id="v-home">
@@ -451,7 +453,7 @@
   <!-- DEUDA -->
   <div class="view" id="v-deuda">
     <div class="sec-card">
-      <div class="sec-head"><h2>Resumen de deuda</h2><div class="meta">diciembre 2026</div></div>
+      <div class="sec-head"><h2>Resumen de deuda</h2><div class="meta" id="deudaMes">diciembre 2026</div></div>
       <div class="debt-tiles">
         <div class="debt-tile total full"><div class="dl">Deuda total</div><div class="dv" id="dTotal">—</div></div>
         <div class="debt-tile prest"><div class="dl">Préstamos</div><div class="dv" id="dPrest">—</div></div>
@@ -627,6 +629,32 @@
       };
       try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); } catch(e){}
     }
+    // Semilla: PROYECCIÓN de enero 2027 (si toma el préstamo de 970,000). Se puede editar cuando llegue el mes.
+    if(!snapshots["2027-1"] && !localStorage.getItem("finanzas_seed_ene_v1")){
+      snapshots["2027-1"] = {
+        proyeccion: true,
+        prestamos: [
+          {nombre:"Scotia Prest",tasa:"20.0%",deuda:353446,cuota:12896},
+          {nombre:"BHD crediclicl",tasa:"19.2%",deuda:417309,cuota:13724},
+          {nombre:"BHD Prest 6931",tasa:"23.5%",deuda:319527,cuota:11616},
+          {nombre:"BHD Prest 2587",tasa:"24.0%",deuda:406809,cuota:17017},
+          {nombre:"BHD Prest 3861",tasa:"17.0%",deuda:539860,cuota:16693},
+          {nombre:"BHD Credimas",tasa:"—",deuda:60811,cuota:4738},
+          {nombre:"Préstamo Nuevo",tasa:"17.75%",deuda:970000,cuota:25093}
+        ],
+        tarjetas: [
+          {nombre:"Qik T",tasa:"60%",deuda:0,cuota:0},
+          {nombre:"BHD T",tasa:"60%",deuda:0,cuota:0},
+          {nombre:"Scotia T",tasa:"60%",deuda:0,cuota:0},
+          {nombre:"Reservas T",tasa:"60%",deuda:0,cuota:0}
+        ],
+        calAmts: {c1:12896,c2:13724,c3:11616,c4:17017,c5:16693,c6:4738,c7:25093},
+        calDays: {c1:1,c2:6,c3:9,c4:12,c5:12,c6:16,c7:1},
+        calNames: {c1:"Scotia Prest",c2:"BHD crediclicl",c3:"BHD Prest 6931",c4:"BHD Prest 2587",c5:"BHD Prest 3861",c6:"BHD Credimas",c7:"Préstamo Nuevo"},
+        paid: {}
+      };
+      try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); localStorage.setItem("finanzas_seed_ene_v1","1"); } catch(e){}
+    }
   }
   function save(){ localStorage.setItem(STORE, JSON.stringify(expenses)); }
   function savePaid(){ try { if(esMesActual()) localStorage.setItem(paidKey(ACT_Y, ACT_M), JSON.stringify(paid)); } catch(e){} }
@@ -701,6 +729,7 @@
   }
 
   function renderDebt(){
+    var dm = document.getElementById("deudaMes"); if(dm) dm.textContent = MESES[curM] + " " + curY + (mesProyeccion ? " (proyección)" : "");
     var p = makeEditableTable("tblPrest", prestamos, "pTotDeuda", "pTotCuota", renderDebt);
     var t = makeEditableTable("tblTarj", tarjetas, "tTotDeuda", "tTotPago", renderDebt);
     // meta tarjetas
@@ -930,11 +959,14 @@
   function restaurarVivo(){
     if(vivoPrest){ prestamos=vivoPrest; tarjetas=vivoTarj; calAmts=vivoCalA; calDays=vivoCalD; calNames=vivoCalN; paid=vivoPaid; }
   }
+  var mesProyeccion = false;
   function updateMonthLabel(){
-    document.getElementById("mLabel").textContent = MESES[curM] + " " + curY + (verMes ? "" : " (consulta)");
+    var sufijo = verMes ? "" : (mesProyeccion ? " (proyección)" : " (consulta)");
+    document.getElementById("mLabel").textContent = MESES[curM] + " " + curY + sufijo;
   }
   function cargarMesMostrado(){
     var k = monthKey(curY, curM);
+    mesProyeccion = false;
     if(curY===ACT_Y && curM===ACT_M){
       // mes actual: datos vivos, editable
       verMes = true;
@@ -943,6 +975,7 @@
       // mes pasado con foto: solo lectura
       verMes = false;
       var sn = snapshots[k];
+      mesProyeccion = !!sn.proyeccion;
       prestamos = JSON.parse(JSON.stringify(sn.prestamos));
       tarjetas = JSON.parse(JSON.stringify(sn.tarjetas));
       calAmts = JSON.parse(JSON.stringify(sn.calAmts));
@@ -965,6 +998,7 @@
     ["addPrest","addTarj","pastePrest","pasteTarj"].forEach(function(id){
       var b=document.getElementById(id); if(b) b.style.display = ro ? "none" : "";
     });
+    var pb = document.getElementById("proyBanner"); if(pb) pb.hidden = !mesProyeccion;
   }
   function changeMonth(delta){
     curM += delta;

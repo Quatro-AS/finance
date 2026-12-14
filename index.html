@@ -590,10 +590,10 @@
     try { var p = localStorage.getItem(paidKey(ACT_Y, ACT_M)); paid = p ? (JSON.parse(p)||{}) : {}; } catch(e){ paid={}; }
     // Semilla única: pagos ya hechos en diciembre (filas sombreadas en el Excel). Solo una vez.
     try {
-      if(ACT_Y===2026 && ACT_M===11 && !localStorage.getItem("finanzas_seed_dic_v2")){
-        paid = { c1:true, c2:true, c3:true, c4:true, c5:true, c6:true, c7:true, c8:true, c9:true };
+      if(ACT_Y===2026 && ACT_M===11 && !localStorage.getItem("finanzas_seed_dic_v3")){
+        paid = { c1:true, c2:true, c3:true, c4:true, c5:true, c6:true, c7:true, c8:true, c9:true, c14:true };
         localStorage.setItem(paidKey(ACT_Y, ACT_M), JSON.stringify(paid));
-        localStorage.setItem("finanzas_seed_dic_v2", "1");
+        localStorage.setItem("finanzas_seed_dic_v3", "1");
       }
     } catch(e){}
     try { var mt = localStorage.getItem(META); if(mt){ var o=JSON.parse(mt); if(o&&o.lastBackupCount!=null) lastBackupCount=o.lastBackupCount; } } catch(e){}

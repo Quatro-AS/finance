@@ -286,7 +286,7 @@
     <span class="mlabel" id="mLabel">diciembre 2026</span>
     <button id="mNext" aria-label="Mes siguiente">›</button>
   </div>
-  <div class="proy-banner" id="proyBanner" hidden>📊 Proyección: así quedaría el mes <b>si tomas el préstamo</b> de RD$970,000. No son pagos reales todavía.</div>
+  <div class="proy-banner" id="proyBanner" hidden>📊 Proyección de enero: así quedaría el mes. Puedes editarlo cuando llegue.</div>
 
   <!-- INICIO -->
   <div class="view active" id="v-home">
@@ -629,35 +629,27 @@
       };
       try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); } catch(e){}
     }
-    // Semilla: PROYECCIÓN de enero 2027 (si toma el préstamo de 970,000). Se puede editar cuando llegue el mes.
-    if(!localStorage.getItem("finanzas_seed_ene_v3")){
+    // Semilla: ENERO 2027 según tu tabla real (6 préstamos + BHD T USD). Editable cuando llegue el mes.
+    if(!localStorage.getItem("finanzas_seed_ene_v4")){
       snapshots["2027-1"] = {
         proyeccion: true,
         prestamos: [
-          {nombre:"Scotia Prest",tasa:"20.0%",deuda:359848,cuota:12895},
-          {nombre:"Scotia cuotas",tasa:"20.0%",deuda:53781,cuota:3856},
-          {nombre:"Reservas Pres T",tasa:"18.0%",deuda:274238,cuota:11774},
-          {nombre:"BHD Credimas",tasa:"—",deuda:60811,cuota:4738},
-          {nombre:"BHD crediclicl",tasa:"19.2%",deuda:427759,cuota:13719},
-          {nombre:"BHD Prest 6931",tasa:"23.5%",deuda:328202,cuota:11616},
-          {nombre:"BHD Prest 2587",tasa:"24.0%",deuda:419960,cuota:17017},
-          {nombre:"BHD Prest 3861",tasa:"17.0%",deuda:551661,cuota:16694},
-          {nombre:"BHD Prest 5281",tasa:"16.8%",deuda:499315,cuota:12841},
-          {nombre:"BHD Prest 9785",tasa:"18.0%",deuda:853037,cuota:22791},
-          {nombre:"Préstamo Nuevo",tasa:"17.75%",deuda:970000,cuota:25093}
+          {nombre:"Scotia Prest",tasa:"20.0%",deuda:353446,cuota:12896},
+          {nombre:"BHD crediclicl",tasa:"19.2%",deuda:417309,cuota:13724},
+          {nombre:"BHD Prest 6931",tasa:"23.5%",deuda:319527,cuota:11616},
+          {nombre:"BHD Prest 2587",tasa:"24.0%",deuda:406809,cuota:17017},
+          {nombre:"BHD Prest 3861",tasa:"17.0%",deuda:539860,cuota:16693},
+          {nombre:"BHD Credimas",tasa:"—",deuda:57000,cuota:4738}
         ],
         tarjetas: [
-          {nombre:"Qik T",tasa:"60%",deuda:0,cuota:0},
-          {nombre:"BHD T",tasa:"60%",deuda:0,cuota:0},
-          {nombre:"Scotia T",tasa:"60%",deuda:0,cuota:0},
-          {nombre:"Reservas T",tasa:"60%",deuda:0,cuota:0}
+          {nombre:"BHD T USD (US$370)",tasa:"60%",deuda:22570,cuota:22570}
         ],
-        calAmts: {c1:12895,c2:13719,c3:11616,c4:17017,c5:16694,c6:4738,c7:12841,c8:22791,c9:3856,c10:11774,c11:25093},
-        calDays: {c1:1,c2:6,c3:9,c4:12,c5:12,c6:16,c7:20,c8:26,c9:28,c10:22,c11:1},
-        calNames: {c1:"Scotia Prest",c2:"BHD crediclicl",c3:"BHD Prest 6931",c4:"BHD Prest 2587",c5:"BHD Prest 3861",c6:"BHD Credimas",c7:"BHD Prest 5281",c8:"BHD Prest 9785",c9:"Scotia cuotas",c10:"Reservas Pres",c11:"Préstamo Nuevo"},
+        calAmts: {c1:12896,c2:13724,c3:11616,c4:17017,c5:16693,c6:4738,c7:22570},
+        calDays: {c1:1,c2:6,c3:9,c4:12,c5:12,c6:16,c7:16},
+        calNames: {c1:"Scotia Prest",c2:"BHD crediclicl",c3:"BHD Prest 6931",c4:"BHD Prest 2587",c5:"BHD Prest 3861",c6:"BHD Credimas",c7:"BHD T USD"},
         paid: {}
       };
-      try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); localStorage.setItem("finanzas_seed_ene_v3","1"); } catch(e){}
+      try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); localStorage.setItem("finanzas_seed_ene_v4","1"); } catch(e){}
     }
   }
   function save(){ localStorage.setItem(STORE, JSON.stringify(expenses)); }

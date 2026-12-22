@@ -538,7 +538,7 @@
   var curY = 2026, curM = 11; // mes mostrado (0-base). 11 = diciembre
   var ACT_Y = 2026, ACT_M = 11; // mes ACTUAL real (editable). Los anteriores son solo-consulta.
   var lastBackupCount = 0;
-  var DEBT = "finanzas_deuda_v32";
+  var DEBT = "finanzas_deuda_v33";
   var HIST = "finanzas_historial_v1";
   var SNAP = "finanzas_snapshots_v2";
   var histDeuda = {}; // { "2026-11": 4221766, ... } deuda total registrada por mes
@@ -549,7 +549,7 @@
   var prestamos = [
     { nombre:"Scotia Prest", tasa:"19.95%", deuda:359848, cuota:12895 },
     { nombre:"Scotia cuotas", tasa:"20.0%", deuda:54497, cuota:3856 },
-    { nombre:"Reservas Pres T", tasa:"18.0%", deuda:274238, cuota:11774 },
+    { nombre:"Reservas Pres T", tasa:"18.0%", deuda:0, cuota:11774 },
     { nombre:"BHD Credimas", tasa:"—", deuda:60811, cuota:4738 },
     { nombre:"BHD crediclicl", tasa:"19.2%", deuda:427759, cuota:13719 },
     { nombre:"BHD Prest 6931", tasa:"23.5%", deuda:328202, cuota:11616 },

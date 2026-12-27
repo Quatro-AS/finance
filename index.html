@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Finanzas">
 <meta name="theme-color" content="#1f7a52">
 <link rel="manifest" href="manifest.json">
@@ -53,10 +53,10 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   html { background: var(--bg); }
-  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; font-size: 15px; min-height: 100%; }
-  .app { max-width: 520px; margin: 0 auto; padding-left: max(14px, env(safe-area-inset-left,0px)); padding-right: max(14px, env(safe-area-inset-right,0px)); padding-block: 0 28px; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; font-size: 15px; min-height: 100%; min-height: 100dvh; }
+  .app { max-width: 520px; margin: 0 auto; padding-left: max(14px, env(safe-area-inset-left,0px)); padding-right: max(14px, env(safe-area-inset-right,0px)); padding-top: env(safe-area-inset-top,0px); padding-bottom: max(28px, env(safe-area-inset-bottom,0px)); }
 
-  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 22px 4px 10px; position: sticky; top: env(safe-area-inset-top,0px); background: var(--bg); z-index: 5; min-height: 54px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: max(22px, env(safe-area-inset-top,0px)) 4px 10px; position: sticky; top: env(safe-area-inset-top,0px); background: var(--bg); z-index: 5; min-height: 54px; }
   .topbar .back { background: none; border: none; color: var(--accent); font-size: .92rem; font-weight: 600; cursor: pointer; font-family: var(--font-body); visibility: hidden; }
   .topbar .back.show { visibility: visible; }
   .topbar .title { font-size: 1.22rem; font-weight: 800; letter-spacing: -.02em; }
@@ -271,6 +271,25 @@
 
   .note { font-size: .74rem; color: var(--muted); text-align: center; padding-top: 18px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* --- Ajustes solo para el teléfono plegable (466x678 @3x, pantalla ancha) --- */
+  /* Riel vertical de accesos a la derecha; sin franja blanca: el padding va al contenido, no al .app */
+  html.franja .rail-nav {
+    position: fixed; top: 50%; right: max(8px, env(safe-area-inset-right,0px)); transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 10px; z-index: 40;
+  }
+  html:not(.franja) .rail-nav { display: none; }
+  html.franja .rail-nav button {
+    width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--accent); font-size: 1.3rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; line-height: 1;
+    box-shadow: 0 2px 8px rgba(0,0,0,.18); font-family: var(--font-body);
+  }
+  html.franja .rail-nav button.active { background: var(--accent); color: #fff; }
+  /* Ocultar las pestañas/accesos de arriba (la grilla de inicio) en modo franja */
+  html.franja .grid { display: none; }
+  /* Dar aire al contenido para que no quede bajo el riel — NUNCA al contenedor del fondo (.app) */
+  html.franja .view, html.franja .monthbar, html.franja .proy-banner { padding-right: 62px; }
 </style>
 </head>
 <body>
@@ -287,6 +306,16 @@
     <button id="mNext" aria-label="Mes siguiente">›</button>
   </div>
   <div class="proy-banner" id="proyBanner" hidden>📊 Proyección de enero: así quedaría el mes. Puedes editarlo cuando llegue.</div>
+
+  <!-- Riel vertical de accesos (solo visible en el plegable, clase franja) -->
+  <nav class="rail-nav" id="railNav" aria-label="Secciones">
+    <button data-go="home" title="Inicio">🏠</button>
+    <button data-go="gastos" title="Gastado">💵</button>
+    <button data-go="calendario" title="Pagos">✅</button>
+    <button data-go="deuda" title="Deuda">🪙</button>
+    <button data-go="prestamos" title="Préstamos">🏦</button>
+    <button data-go="tarjetas" title="Tarjetas">💳</button>
+  </nav>
 
   <!-- INICIO -->
   <div class="view active" id="v-home">
@@ -941,6 +970,9 @@
     document.getElementById("viewTitle").textContent = titles[name] || "Mis Finanzas";
     document.getElementById("backBtn").classList.toggle("show", name !== "home");
     document.getElementById("homeNote").style.display = (name === "home") ? "" : "none";
+    // resaltar el botón activo del riel (modo franja)
+    var rail = document.getElementById("railNav");
+    if(rail){ Array.prototype.forEach.call(rail.querySelectorAll("button"), function(b){ b.classList.toggle("active", b.getAttribute("data-go")===name); }); }
     window.scrollTo(0,0);
   }
   Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function(btn){
@@ -1400,6 +1432,31 @@
   renderCalFromData();      // calendario generado desde datos (soporta snapshots)
   renderAlerts();
   renderGastos();
+
+  // --- Modo franja: solo el teléfono plegable (466x678 @3x) con área ancha ---
+  function aplicarFranja(){
+    var w = Math.min(screen.width, screen.height);
+    var h = Math.max(screen.width, screen.height);
+    var esFranja = (w === 466 && h === 678 && window.devicePixelRatio === 3 && window.innerWidth >= 620);
+    document.documentElement.classList.toggle("franja", esFranja);
+  }
+  aplicarFranja();
+
+  // Redibujar el contenido en resize y orientationchange, con 180 ms de espera
+  var _redrawT = null;
+  function redibujar(){
+    aplicarFranja();
+    try { renderDebt(); } catch(e){}
+    try { renderCalFromData(); } catch(e){}
+    try { renderAlerts(); } catch(e){}
+    try { renderGastos(); } catch(e){}
+  }
+  function programarRedibujo(){
+    if(_redrawT) clearTimeout(_redrawT);
+    _redrawT = setTimeout(redibujar, 180);
+  }
+  window.addEventListener("resize", programarRedibujo);
+  window.addEventListener("orientationchange", programarRedibujo);
 })();
 </script>
 <script>

@@ -564,10 +564,10 @@
   var cats = ["Comida","Combustible","Digital","Servicios","Casa","Otros"];
   var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   var expenses = [], paid = {}, pendingPhoto = null, editingId = null;
-  var curY = 2026, curM = 11; // mes mostrado (0-base). 11 = diciembre
-  var ACT_Y = 2026, ACT_M = 11; // mes ACTUAL real (editable). Los anteriores son solo-consulta.
+  var curY = 2027, curM = 0; // mes mostrado (0-base). 0 = enero
+  var ACT_Y = 2027, ACT_M = 0; // mes ACTUAL real (editable). Los anteriores son solo-consulta.
   var lastBackupCount = 0;
-  var DEBT = "finanzas_deuda_v33";
+  var DEBT = "finanzas_deuda_v34";
   var HIST = "finanzas_historial_v1";
   var SNAP = "finanzas_snapshots_v2";
   var histDeuda = {}; // { "2026-11": 4221766, ... } deuda total registrada por mes
@@ -576,29 +576,25 @@
 
   // Datos editables de deuda (valores por defecto)
   var prestamos = [
-    { nombre:"Scotia Prest", tasa:"19.95%", deuda:359848, cuota:12895 },
-    { nombre:"Scotia cuotas", tasa:"20.0%", deuda:54497, cuota:3856 },
-    { nombre:"Reservas Pres T", tasa:"18.0%", deuda:0, cuota:11774 },
-    { nombre:"BHD Credimas", tasa:"—", deuda:60811, cuota:4738 },
-    { nombre:"BHD crediclicl", tasa:"19.2%", deuda:427759, cuota:13719 },
-    { nombre:"BHD Prest 6931", tasa:"23.5%", deuda:328202, cuota:11616 },
-    { nombre:"BHD Prest 2587", tasa:"24.04%", deuda:419960, cuota:17017 },
-    { nombre:"BHD Prest 3861", tasa:"17.0%", deuda:551661, cuota:16694 },
-    { nombre:"BHD Prest 5281", tasa:"16.8%", deuda:499315, cuota:12841 },
-    { nombre:"BHD Prest 9785", tasa:"18.0%", deuda:855996, cuota:22791 }
+    { nombre:"Scotia Prest", tasa:"19.95%", deuda:353446, cuota:12896 },
+    { nombre:"BHD crediclicl", tasa:"19.2%", deuda:418860, cuota:13724 },
+    { nombre:"BHD Prest 6931", tasa:"23.5%", deuda:320982, cuota:11616 },
+    { nombre:"BHD Prest 2587", tasa:"24.04%", deuda:408708, cuota:17017 },
+    { nombre:"BHD Prest 3861", tasa:"17.0%", deuda:541642, cuota:16693 },
+    { nombre:"BHD Credimas", tasa:"—", deuda:57547, cuota:4738 },
+    { nombre:"BHD Prest 0716", tasa:"15.75%", deuda:677179, cuota:16413 },
+    { nombre:"BHD Prest 5281", tasa:"16.8%", deuda:488084, cuota:12841 },
+    { nombre:"BHD Prest 9785", tasa:"18.0%", deuda:854000, cuota:22790 }
   ];
   var tarjetas = [
-    { nombre:"Qik T", tasa:"60%", deuda:7000, cuota:7000 },
-    { nombre:"BHD T", tasa:"60%", deuda:97814, cuota:56212 },
-    { nombre:"BHD T USD (US$269)", tasa:"60%", deuda:16517, cuota:16517 },
-    { nombre:"Scotia T", tasa:"60%", deuda:4000, cuota:4000 },
-    { nombre:"Reservas T", tasa:"60%", deuda:0, cuota:23929 }
+    { nombre:"BHD T", tasa:"60%", deuda:89870, cuota:7000 },
+    { nombre:"BHD T USD (US$674)", tasa:"60%", deuda:41123, cuota:41123 }
   ];
   var casa = 0;
 
-  var calAmts = { c1:12895,c2:7000,c3:13719,c4:11616,c5:17017,c6:16694,c7:4738,c8:56212,c9:16517,c10:12841,c11:22791,c12:23929,c13:11774,c14:4000,c15:3856 };
-  var calDays = { c1:1,c2:1,c3:6,c4:9,c5:12,c6:12,c7:16,c8:16,c9:16,c10:20,c11:26,c12:22,c13:22,c14:28,c15:28 };
-  var calNames = { c1:"Scotia Prest",c2:"Qik T",c3:"BHD crediclicl",c4:"BHD Prest 6931",c5:"BHD Prest 2587",c6:"BHD Prest 3861",c7:"BHD Credimas",c8:"BHD T",c9:"BHD T USD",c10:"BHD Prest 5281",c11:"BHD Prest 9785",c12:"Reservas T",c13:"Reservas Pres",c14:"Scotia T",c15:"Scotia cuotas" };
+  var calAmts = { c1:12896,c2:13724,c3:11616,c4:17017,c5:16693,c6:4738,c7:16413,c8:12841,c9:22790,c10:41123,c11:7000 };
+  var calDays = { c1:1,c2:6,c3:9,c4:12,c5:12,c6:15,c7:17,c8:20,c9:26,c10:15,c11:15 };
+  var calNames = { c1:"Scotia Prest",c2:"BHD crediclicl",c3:"BHD Prest 6931",c4:"BHD Prest 2587",c5:"BHD Prest 3861",c6:"BHD Credimas",c7:"BHD Prest 0716",c8:"BHD Prest 5281",c9:"BHD Prest 9785",c10:"BHD T USD",c11:"BHD T" };
   var REF_MONTH = 11, REF_YEAR = 2026;
   var titles = { home:"Mis Finanzas", gastos:"Gastos", calendario:"Pagos", prestamos:"Préstamos", tarjetas:"Tarjetas", deuda:"Deuda" };
 
@@ -656,31 +652,36 @@
       };
       try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); } catch(e){}
     }
-    // Semilla: ENERO 2027 según tu tabla real (plan aplicado: 8 préstamos + BHD T USD). Editable cuando llegue el mes.
-    if(!localStorage.getItem("finanzas_seed_ene_v10")){
-      snapshots["2027-1"] = {
-        proyeccion: true,
+    // Semilla: foto de DICIEMBRE 2026 (último estado, ya pagado todo) para consulta. Enero es ahora el mes vivo.
+    if(!localStorage.getItem("finanzas_seed_dicsnap_v1")){
+      snapshots["2026-12"] = {
         prestamos: [
-          {nombre:"Scotia Prest",tasa:"19.95%",deuda:353446,cuota:12896},
-          {nombre:"BHD crediclicl",tasa:"19.2%",deuda:418860,cuota:13724},
-          {nombre:"BHD Prest 6931",tasa:"23.5%",deuda:320982,cuota:11616},
-          {nombre:"BHD Prest 2587",tasa:"24.04%",deuda:408708,cuota:17017},
-          {nombre:"BHD Prest 3861",tasa:"17.0%",deuda:541642,cuota:16693},
-          {nombre:"BHD Credimas",tasa:"—",deuda:57547,cuota:4738},
-          {nombre:"BHD Prest 0716",tasa:"15.75%",deuda:677179,cuota:16413},
-          {nombre:"BHD Prest 5281",tasa:"16.8%",deuda:488084,cuota:12841},
-          {nombre:"BHD Prest 9785",tasa:"18.0%",deuda:854000,cuota:22790}
+          {nombre:"Scotia Prest",tasa:"19.95%",deuda:359848,cuota:12895},
+          {nombre:"Scotia cuotas",tasa:"20.0%",deuda:54497,cuota:3856},
+          {nombre:"Reservas Pres T",tasa:"18.0%",deuda:0,cuota:11774},
+          {nombre:"BHD Credimas",tasa:"—",deuda:60811,cuota:4738},
+          {nombre:"BHD crediclicl",tasa:"19.2%",deuda:427759,cuota:13719},
+          {nombre:"BHD Prest 6931",tasa:"23.5%",deuda:328202,cuota:11616},
+          {nombre:"BHD Prest 2587",tasa:"24.04%",deuda:419960,cuota:17017},
+          {nombre:"BHD Prest 3861",tasa:"17.0%",deuda:551661,cuota:16694},
+          {nombre:"BHD Prest 5281",tasa:"16.8%",deuda:499315,cuota:12841},
+          {nombre:"BHD Prest 9785",tasa:"18.0%",deuda:855996,cuota:22791}
         ],
         tarjetas: [
-          {nombre:"BHD T",tasa:"60%",deuda:89870,cuota:7000},
-          {nombre:"BHD T USD (US$674)",tasa:"60%",deuda:41123,cuota:41123}
+          {nombre:"Qik T",tasa:"60%",deuda:7000,cuota:7000},
+          {nombre:"BHD T",tasa:"60%",deuda:97814,cuota:56212},
+          {nombre:"BHD T USD (US$269)",tasa:"60%",deuda:16517,cuota:16517},
+          {nombre:"Scotia T",tasa:"60%",deuda:4000,cuota:4000},
+          {nombre:"Reservas T",tasa:"60%",deuda:0,cuota:23929}
         ],
-        calAmts: {c1:12896,c2:13724,c3:11616,c4:17017,c5:16693,c6:4738,c7:16413,c8:12841,c9:22790,c10:41123,c11:7000},
-        calDays: {c1:1,c2:6,c3:9,c4:12,c5:12,c6:15,c7:17,c8:20,c9:26,c10:15,c11:15},
-        calNames: {c1:"Scotia Prest",c2:"BHD crediclicl",c3:"BHD Prest 6931",c4:"BHD Prest 2587",c5:"BHD Prest 3861",c6:"BHD Credimas",c7:"BHD Prest 0716",c8:"BHD Prest 5281",c9:"BHD Prest 9785",c10:"BHD T USD",c11:"BHD T"},
-        paid: {}
+        calAmts: {c1:12895,c2:7000,c3:13719,c4:11616,c5:17017,c6:16694,c7:4738,c8:56212,c9:16517,c10:12841,c11:22791,c12:23929,c13:11774,c14:4000,c15:3856},
+        calDays: {c1:1,c2:1,c3:6,c4:9,c5:12,c6:12,c7:16,c8:16,c9:16,c10:20,c11:26,c12:22,c13:22,c14:28,c15:28},
+        calNames: {c1:"Scotia Prest",c2:"Qik T",c3:"BHD crediclicl",c4:"BHD Prest 6931",c5:"BHD Prest 2587",c6:"BHD Prest 3861",c7:"BHD Credimas",c8:"BHD T",c9:"BHD T USD",c10:"BHD Prest 5281",c11:"BHD Prest 9785",c12:"Reservas T",c13:"Reservas Pres",c14:"Scotia T",c15:"Scotia cuotas"},
+        paid: {c1:true,c2:true,c3:true,c4:true,c5:true,c6:true,c7:true,c8:true,c9:true,c10:true,c11:true,c12:true,c13:true,c14:true,c15:true}
       };
-      try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); localStorage.setItem("finanzas_seed_ene_v10","1"); } catch(e){}
+      // quitar el snapshot viejo de proyección de enero, ya que enero es ahora el mes vivo
+      try { delete snapshots["2027-1"]; } catch(e){}
+      try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); localStorage.setItem("finanzas_seed_dicsnap_v1","1"); } catch(e){}
     }
   }
   function save(){ localStorage.setItem(STORE, JSON.stringify(expenses)); }

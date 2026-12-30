@@ -595,7 +595,7 @@
   var curY = 2027, curM = 0; // mes mostrado (0-base). 0 = enero
   var ACT_Y = 2027, ACT_M = 0; // mes ACTUAL real (editable). Los anteriores son solo-consulta.
   var lastBackupCount = 0;
-  var DEBT = "finanzas_deuda_v34";
+  var DEBT = "finanzas_deuda_v35";
   var HIST = "finanzas_historial_v1";
   var SNAP = "finanzas_snapshots_v2";
   var histDeuda = {}; // { "2026-11": 4221766, ... } deuda total registrada por mes
@@ -605,24 +605,25 @@
   // Datos editables de deuda (valores por defecto)
   var prestamos = [
     { nombre:"Scotia Prest", tasa:"19.95%", deuda:353446, cuota:12896 },
-    { nombre:"BHD crediclicl", tasa:"19.2%", deuda:418860, cuota:13724 },
-    { nombre:"BHD Prest 6931", tasa:"23.5%", deuda:320982, cuota:11616 },
-    { nombre:"BHD Prest 2587", tasa:"24.04%", deuda:408708, cuota:17017 },
-    { nombre:"BHD Prest 3861", tasa:"17.0%", deuda:541642, cuota:16693 },
+    { nombre:"BHD crediclicl", tasa:"19.2%", deuda:420856, cuota:13724 },
+    { nombre:"BHD Prest 6931", tasa:"23.5%", deuda:322855, cuota:11616 },
+    { nombre:"BHD Prest 2587", tasa:"24.04%", deuda:411151, cuota:17017 },
+    { nombre:"BHD Prest 3861", tasa:"17.0%", deuda:543935, cuota:16693 },
     { nombre:"BHD Credimas", tasa:"—", deuda:57547, cuota:4738 },
-    { nombre:"BHD Prest 0716", tasa:"15.75%", deuda:677179, cuota:16413 },
-    { nombre:"BHD Prest 5281", tasa:"16.8%", deuda:488084, cuota:12841 },
-    { nombre:"BHD Prest 9785", tasa:"18.0%", deuda:854000, cuota:22790 }
+    { nombre:"BHD Prest 0716", tasa:"15.75%", deuda:679833, cuota:16413 },
+    { nombre:"BHD Prest 5281", tasa:"16.8%", deuda:490134, cuota:12841 },
+    { nombre:"BHD Prest 9785", tasa:"18.0%", deuda:837973, cuota:22790 },
+    { nombre:"Scotia cuotas", tasa:"20.0%", deuda:53780, cuota:3857 }
   ];
   var tarjetas = [
-    { nombre:"BHD T", tasa:"60%", deuda:89870, cuota:7000 },
+    { nombre:"BHD T", tasa:"60%", deuda:89870, cuota:15000 },
     { nombre:"BHD T USD (US$674)", tasa:"60%", deuda:41123, cuota:41123 }
   ];
   var casa = 0;
 
-  var calAmts = { c1:12896,c2:13724,c3:11616,c4:17017,c5:16693,c6:4738,c7:16413,c8:12841,c9:22790,c10:41123,c11:7000 };
-  var calDays = { c1:1,c2:6,c3:9,c4:12,c5:12,c6:15,c7:17,c8:20,c9:26,c10:15,c11:15 };
-  var calNames = { c1:"Scotia Prest",c2:"BHD crediclicl",c3:"BHD Prest 6931",c4:"BHD Prest 2587",c5:"BHD Prest 3861",c6:"BHD Credimas",c7:"BHD Prest 0716",c8:"BHD Prest 5281",c9:"BHD Prest 9785",c10:"BHD T USD",c11:"BHD T" };
+  var calAmts = { c1:12896,c2:13724,c3:11616,c4:17017,c5:16693,c6:4738,c7:16413,c8:12841,c9:22790,c10:3857,c11:41123,c12:15000 };
+  var calDays = { c1:1,c2:6,c3:9,c4:12,c5:12,c6:15,c7:17,c8:20,c9:26,c10:28,c11:15,c12:15 };
+  var calNames = { c1:"Scotia Prest",c2:"BHD crediclicl",c3:"BHD Prest 6931",c4:"BHD Prest 2587",c5:"BHD Prest 3861",c6:"BHD Credimas",c7:"BHD Prest 0716",c8:"BHD Prest 5281",c9:"BHD Prest 9785",c10:"Scotia cuotas",c11:"BHD T USD",c12:"BHD T" };
   var REF_MONTH = 11, REF_YEAR = 2026;
   var titles = { home:"Mis Finanzas", gastos:"Gastos", calendario:"Pagos", prestamos:"Préstamos", tarjetas:"Tarjetas", deuda:"Deuda" };
 

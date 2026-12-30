@@ -148,25 +148,29 @@
   .exp-item .edel:hover { color: var(--c-tarj); }
   .empty { color: var(--muted); font-size: .88rem; text-align: center; padding: 28px 18px; }
 
-  .cal-alert { margin: 14px 18px 0; padding: 12px 15px; border-radius: 11px; background: var(--soft-pagar); color: var(--c-pagar); font-size: .86rem; font-weight: 600; display: flex; align-items: center; gap: 9px; }
-  .cal-list { display: flex; flex-direction: column; }
-  .cal-week { background: var(--surface-2); padding: 7px 18px; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
-  .cal-row { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--line); cursor: pointer; }
-  .cal-row:hover { background: var(--surface-2); }
-  .cal-row .date { flex: 0 0 46px; text-align: center; font-weight: 700; line-height: .95; }
-  .cal-row .date .d { font-size: 1.35rem; display: block; }
-  .cal-row .date .m { font-size: .58rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  [hidden] { display: none !important; }
+  .cal-alert { margin: 10px 2px 2px; padding: 13px 15px; border-radius: 14px; background: var(--soft-pagar); color: var(--c-pagar); font-size: .84rem; font-weight: 600; display: flex; align-items: center; gap: 9px; }
+  .cal-list { display: flex; flex-direction: column; gap: 9px; padding: 4px 2px 6px; }
+  .cal-week { padding: 10px 6px 4px; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 800; }
+  .cal-row { display: flex; align-items: center; gap: 13px; padding: 13px 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; cursor: pointer; overflow: hidden; position: relative; box-shadow: 0 2px 8px rgba(16,24,40,.04); transition: transform .12s ease; }
+  :root[data-theme="dark"] .cal-row { box-shadow: 0 2px 8px rgba(0,0,0,.22); }
+  .cal-row:active { transform: scale(.985); }
+  .cal-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--muted); }
+  .cal-row.t-prest::before { background: var(--c-prest); } .cal-row.t-tarj::before { background: var(--c-tarj); } .cal-row.t-casa::before { background: var(--c-pagar); }
+  .cal-row .date { flex: 0 0 44px; text-align: center; font-weight: 800; line-height: .95; margin-left: 4px; }
+  .cal-row .date .d { font-size: 1.4rem; display: block; letter-spacing: -.02em; }
+  .cal-row .date .m { font-size: .56rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
   .cal-row.t-prest .date .d { color: var(--c-prest); } .cal-row.t-tarj .date .d { color: var(--c-tarj); } .cal-row.t-casa .date .d { color: var(--c-pagar); }
-  .cal-row.t-prest { border-left: 4px solid var(--c-prest); } .cal-row.t-tarj { border-left: 4px solid var(--c-tarj); } .cal-row.t-casa { border-left: 4px solid var(--c-pagar); }
   .cal-row .what { flex: 1 1 auto; min-width: 0; }
-  .cal-row .what .nm { font-size: .92rem; font-weight: 600; }
-  .cal-row .what .tag { font-size: .74rem; color: var(--muted); }
-  .cal-row .amt { flex: 0 0 auto; font-weight: 700; font-size: .96rem; }
-  .cal-row .check { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: .7rem; color: transparent; }
+  .cal-row .what .nm { font-size: .94rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-row .what .tag { font-size: .72rem; color: var(--muted); }
+  .cal-row .amt { flex: 0 0 auto; font-weight: 800; font-size: 1rem; letter-spacing: -.01em; }
+  .cal-row .check { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: .8rem; color: transparent; transition: all .15s ease; }
   .cal-row.paid .check { background: var(--c-gasto); border-color: var(--c-gasto); color: #fff; }
+  .cal-row.paid { opacity: .62; }
   .cal-row.paid .amt, .cal-row.paid .what .nm { color: var(--muted); text-decoration: line-through; }
-  .cal-row.soon { background: var(--soft-pagar); }
-  .cal-foot { padding: 14px 18px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: space-between; font-size: .84rem; color: var(--muted); border-top: 1px solid var(--line); }
+  .cal-row.soon { box-shadow: 0 0 0 2px var(--c-pagar) inset, 0 2px 8px rgba(16,24,40,.04); }
+  .cal-foot { margin-top: 8px; padding: 15px 16px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: space-between; font-size: .84rem; color: var(--muted); background: var(--surface-2); border-radius: 14px; }
 
   .tbl-scroll { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 380px; }
@@ -621,7 +625,7 @@
   var calAmts = { c1:12896,c2:13724,c3:11616,c4:17017,c5:16693,c6:4738,c7:16413,c8:12841,c9:22790,c10:3857,c11:41123,c12:15000 };
   var calDays = { c1:1,c2:6,c3:9,c4:12,c5:12,c6:15,c7:17,c8:20,c9:26,c10:28,c11:15,c12:15 };
   var calNames = { c1:"Scotia Prest",c2:"BHD crediclicl",c3:"BHD Prest 6931",c4:"BHD Prest 2587",c5:"BHD Prest 3861",c6:"BHD Credimas",c7:"BHD Prest 0716",c8:"BHD Prest 5281",c9:"BHD Prest 9785",c10:"Scotia cuotas",c11:"BHD T USD",c12:"BHD T" };
-  var REF_MONTH = 11, REF_YEAR = 2026;
+  var REF_MONTH = 0, REF_YEAR = 2027;
   var titles = { home:"Mis Finanzas", gastos:"Gastos", calendario:"Pagos", prestamos:"Préstamos", tarjetas:"Tarjetas", deuda:"Deuda" };
 
   function monthKey(y,m){ return y + "-" + (m+1); }
@@ -1175,8 +1179,7 @@
     var inRef = (now.getFullYear()===REF_YEAR && now.getMonth()===REF_MONTH);
     Object.keys(calDays).forEach(function(id){ var day=calDays[id]; if(day===null||paid[id]) return; if(inRef){ var diff=day-now.getDate(); if(diff>=0&&diff<=3) upcoming.push({id:id,diff:diff}); } });
     if(upcoming.length===0){
-      if(!inRef){ alertEl.innerHTML='<span>🔔</span><span>Tu primer pago de diciembre es <b>Scotia Prest</b> (RD$12,895) el día 1.</span>'; alertEl.hidden=false; }
-      else alertEl.hidden=true;
+      alertEl.hidden=true;
       return;
     }
     upcoming.sort(function(a,b){return a.diff-b.diff;});

@@ -270,6 +270,27 @@
   .backup-x { position: absolute; top: 14px; right: 14px; background: none; border: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
 
   .note { font-size: .74rem; color: var(--muted); text-align: center; padding-top: 18px; }
+
+  /* --- Tarjetas visuales de deuda --- */
+  .cards-deuda { display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 10px; }
+  .dcard { position: relative; display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 12px 16px; overflow: hidden; }
+  .dcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--dc-color, var(--muted)); }
+  .dcard.saldada { opacity: .55; }
+  .dcard .dc-main { flex: 1; min-width: 0; }
+  .dcard .dc-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .dcard .dc-name { font-weight: 700; font-size: .92rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dcard .dc-rate { font-size: .68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--dc-soft, rgba(0,0,0,.05)); color: var(--dc-color, var(--muted)); white-space: nowrap; }
+  .dcard .dc-sub { font-size: .72rem; color: var(--muted); }
+  .dcard .dc-right { text-align: right; flex-shrink: 0; }
+  .dcard .dc-saldo { font-size: 1.12rem; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+  .dcard .dc-cuota { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+  .dcard .badge-ok { font-size: .62rem; font-weight: 800; color: #0a7d4f; background: rgba(16,163,100,.14); padding: 2px 7px; border-radius: 999px; }
+  /* la tabla editable queda como respaldo, plegada */
+  details.tabla-edit { margin-top: 4px; }
+  details.tabla-edit > summary { cursor: pointer; font-size: .76rem; color: var(--accent); font-weight: 600; padding: 6px 2px; list-style: none; }
+  details.tabla-edit > summary::-webkit-details-marker { display: none; }
+  details.tabla-edit > summary::before { content: "✎ "; }
+
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
   /* --- Ajustes solo para el teléfono plegable (466x678 @3x, pantalla ancha) --- */
@@ -448,17 +469,20 @@
   <!-- PRESTAMOS -->
   <div class="view" id="v-prestamos">
     <div class="sec-card">
-      <div class="sec-head"><h2>Préstamos</h2><div class="meta">deuda 4,068,097 · cuota mensual 127,941</div></div>
-      <div class="sec-head" style="border-top:none;padding-top:0"><div class="meta">Toca cualquier valor para editarlo. Los totales se recalculan solos.</div></div>
-      <div class="tbl-scroll"><table id="tblPrest">
-        <thead><tr><th>Banco</th><th>Interés</th><th>Deuda</th><th>Cuota</th><th></th></tr></thead>
-        <tbody></tbody>
-        <tfoot><tr><td>Total</td><td></td><td id="pTotDeuda">—</td><td id="pTotCuota">—</td><td></td></tr></tfoot>
-      </table></div>
-      <div class="table-actions">
-        <button type="button" class="paste-btn" id="pastePrest">📋 Pegar tabla de Excel</button>
-        <button type="button" class="add-b" id="addPrest">+ Agregar fila</button>
-      </div>
+      <div class="sec-head"><h2>Préstamos</h2><div class="meta" id="prestMeta">—</div></div>
+      <div class="cards-deuda" id="cardsPrest"></div>
+      <details class="tabla-edit">
+        <summary>Editar valores / agregar</summary>
+        <div class="tbl-scroll"><table id="tblPrest">
+          <thead><tr><th>Banco</th><th>Interés</th><th>Deuda</th><th>Cuota</th><th></th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr><td>Total</td><td></td><td id="pTotDeuda">—</td><td id="pTotCuota">—</td><td></td></tr></tfoot>
+        </table></div>
+        <div class="table-actions">
+          <button type="button" class="paste-btn" id="pastePrest">📋 Pegar tabla de Excel</button>
+          <button type="button" class="add-b" id="addPrest">+ Agregar fila</button>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -466,16 +490,20 @@
   <div class="view" id="v-tarjetas">
     <div class="sec-card">
       <div class="sec-head"><h2>Tarjetas de crédito</h2><div class="meta" id="tarjMeta">—</div></div>
+      <div class="cards-deuda" id="cardsTarj"></div>
       <div class="sec-head" style="border-top:none;padding-top:0"><div class="meta">Toca cualquier valor para editarlo.</div></div>
-      <div class="tbl-scroll"><table id="tblTarj">
-        <thead><tr><th>Tarjeta</th><th>Tasa</th><th>Deuda</th><th>Pago</th><th></th></tr></thead>
-        <tbody></tbody>
-        <tfoot><tr><td>Total</td><td></td><td id="tTotDeuda">—</td><td id="tTotPago">—</td><td></td></tr></tfoot>
-      </table></div>
-      <div class="table-actions">
-        <button type="button" class="paste-btn" id="pasteTarj">📋 Pegar tabla de Excel</button>
-        <button type="button" class="add-b" id="addTarj">+ Agregar fila</button>
-      </div>
+      <details class="tabla-edit">
+        <summary>Editar valores / agregar</summary>
+        <div class="tbl-scroll"><table id="tblTarj">
+          <thead><tr><th>Tarjeta</th><th>Tasa</th><th>Deuda</th><th>Pago</th><th></th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr><td>Total</td><td></td><td id="tTotDeuda">—</td><td id="tTotPago">—</td><td></td></tr></tfoot>
+        </table></div>
+        <div class="table-actions">
+          <button type="button" class="paste-btn" id="pasteTarj">📋 Pegar tabla de Excel</button>
+          <button type="button" class="add-b" id="addTarj">+ Agregar fila</button>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -756,11 +784,52 @@
     return { totD: totD, totC: totC };
   }
 
+  // Color según la tasa: rojo (cara) -> verde (barata)
+  function colorTasa(tasaStr){
+    var n = parseFloat(String(tasaStr).replace(/[^0-9.]/g,""));
+    if(isNaN(n)) return { color:"#8a8f98", soft:"rgba(138,143,152,.14)" };
+    if(n >= 40) return { color:"#e0245e", soft:"rgba(224,36,94,.13)" };   // tarjetas 60% - rojo fuerte
+    if(n >= 23) return { color:"#f0603c", soft:"rgba(240,96,60,.13)" };   // 23-24% - naranja rojizo
+    if(n >= 19) return { color:"#f0920a", soft:"rgba(240,146,10,.14)" };  // 19-20% - naranja
+    if(n >= 17) return { color:"#d9a400", soft:"rgba(217,164,0,.14)" };   // 17-18% - ambar
+    return { color:"#10a364", soft:"rgba(16,163,100,.14)" };             // <17% - verde
+  }
+  function renderCardsDeuda(contId, data, esTarjeta){
+    var cont = document.getElementById(contId);
+    if(!cont) return;
+    cont.innerHTML = "";
+    var ordenado = data.slice().sort(function(a,b){ return b.deuda - a.deuda; });
+    ordenado.forEach(function(row){
+      var saldada = (row.deuda === 0);
+      var c = colorTasa(row.tasa);
+      var div = document.createElement("div");
+      div.className = "dcard" + (saldada ? " saldada" : "");
+      div.style.setProperty("--dc-color", c.color);
+      div.style.setProperty("--dc-soft", c.soft);
+      var rateTag = (row.tasa && row.tasa !== "—") ? '<span class="dc-rate">'+escapeHtml(row.tasa)+'</span>' : '';
+      var okTag = saldada ? '<span class="badge-ok">✓ saldada</span>' : '';
+      div.innerHTML =
+        '<div class="dc-main">' +
+          '<div class="dc-top"><span class="dc-name">'+escapeHtml(row.nombre)+'</span>'+rateTag+okTag+'</div>' +
+          '<div class="dc-sub">'+(esTarjeta?"pago":"cuota")+' mensual RD$'+fmtNum(row.cuota)+'</div>' +
+        '</div>' +
+        '<div class="dc-right">' +
+          '<div class="dc-saldo">'+(saldada?'RD$0':'RD$'+fmtNum(row.deuda))+'</div>' +
+          '<div class="dc-cuota">'+(saldada?'pagada':'saldo')+'</div>' +
+        '</div>';
+      cont.appendChild(div);
+    });
+  }
+
   function renderDebt(){
     var dm = document.getElementById("deudaMes"); if(dm) dm.textContent = MESES[curM] + " " + curY + (mesProyeccion ? " (proyección)" : "");
     var p = makeEditableTable("tblPrest", prestamos, "pTotDeuda", "pTotCuota", renderDebt);
     var t = makeEditableTable("tblTarj", tarjetas, "tTotDeuda", "tTotPago", renderDebt);
-    // meta tarjetas
+    // tarjetas visuales
+    renderCardsDeuda("cardsPrest", prestamos, false);
+    renderCardsDeuda("cardsTarj", tarjetas, true);
+    // meta préstamos y tarjetas
+    var pm = document.getElementById("prestMeta"); if(pm) pm.textContent = "deuda " + fmtNum(p.totD) + " · cuota mensual " + fmtNum(p.totC);
     document.getElementById("tarjMeta").textContent = "deuda " + fmtNum(t.totD) + " · pago del mes " + fmtNum(t.totC);
     // resumen de deuda
     var total = p.totD + t.totD;

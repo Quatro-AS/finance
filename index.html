@@ -373,11 +373,6 @@
       <span id="brText"></span>
       <button type="button" id="brBtn">Respaldar</button>
     </div>
-
-    <div class="pend-foot">
-      Pendiente de pagos del mes: <b id="heroPend">RD$148,717</b>
-      <span id="heroSub"></span>
-    </div>
   </div>
 
   <!-- GASTOS -->
@@ -1125,7 +1120,7 @@
     document.getElementById("calPend").textContent = fmt(total - pagado);
     var ct = document.getElementById("calTotal"); if(ct) ct.textContent = fmt(total);
     document.getElementById("hPagado").textContent = fmt(pagado);
-    document.getElementById("heroPend").textContent = fmt(total - pagado);
+    var heroPend = document.getElementById("heroPend"); if(heroPend) heroPend.textContent = fmt(total - pagado);
     var heroSub = document.getElementById("heroSub");
     if(heroSub) heroSub.textContent = (pagado>0 ? ("pagado " + fmt(pagado) + " de " + fmt(total)) : ("de " + fmt(total) + " del mes"));
   }
@@ -1141,7 +1136,7 @@
       document.getElementById("calPaid").textContent = fmt(0);
       document.getElementById("calPend").textContent = fmt(0);
       document.getElementById("hPagado").textContent = fmt(0);
-      document.getElementById("heroPend").textContent = fmt(0);
+      var hp0 = document.getElementById("heroPend"); if(hp0) hp0.textContent = fmt(0);
       return;
     }
     // ordenar por día (los sin fecha al final)

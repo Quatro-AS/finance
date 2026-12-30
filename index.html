@@ -301,7 +301,7 @@
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-  /* --- Ajustes solo para el teléfono plegable (466x678 @3x, pantalla ancha) --- */
+  /* --- Ajustes solo para pantalla ancha (plegable desplegado, ancho >= 700px) --- */
   /* Riel vertical de accesos a la derecha; sin franja blanca: el padding va al contenido, no al .app */
   html.franja .rail-nav {
     position: fixed; top: 50%; right: max(8px, env(safe-area-inset-right,0px)); transform: translateY(-50%);
@@ -1506,11 +1506,10 @@
   renderAlerts();
   renderGastos();
 
-  // --- Modo franja: solo el teléfono plegable (466x678 @3x) con área ancha ---
+  // --- Modo franja: solo en pantalla ANCHA (plegable desplegado / interior).
+  // La pantalla frontal del Duo es angosta (~390px) y se ve como un iPhone normal.
   function aplicarFranja(){
-    var w = Math.min(screen.width, screen.height);
-    var h = Math.max(screen.width, screen.height);
-    var esFranja = (w === 466 && h === 678 && window.devicePixelRatio === 3 && window.innerWidth >= 620);
+    var esFranja = (window.innerWidth >= 700);
     document.documentElement.classList.toggle("franja", esFranja);
   }
   aplicarFranja();

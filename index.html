@@ -715,32 +715,20 @@
       try { delete snapshots["2027-1"]; } catch(e){}
       try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); localStorage.setItem("finanzas_seed_dicsnap_v1","1"); } catch(e){}
     }
-    // Semilla: FEBRERO 2027 (proyección). Se va llenando con los balances que el usuario pasa poco a poco.
-    if(!localStorage.getItem("finanzas_seed_feb_v1")){
+    // Semilla: FEBRERO 2027 (proyección). Solo Scotia Prest por ahora; se va llenando poco a poco.
+    if(!localStorage.getItem("finanzas_seed_feb_v2")){
       snapshots["2027-2"] = {
         proyeccion: true,
         prestamos: [
-          {nombre:"Scotia Prest",tasa:"19.95%",deuda:346937,cuota:12896},
-          {nombre:"BHD crediclicl",tasa:"19.2%",deuda:420856,cuota:13724},
-          {nombre:"BHD Prest 6931",tasa:"23.5%",deuda:322855,cuota:11616},
-          {nombre:"BHD Prest 2587",tasa:"24.04%",deuda:411151,cuota:17017},
-          {nombre:"BHD Prest 3861",tasa:"17.0%",deuda:543935,cuota:16693},
-          {nombre:"BHD Credimas",tasa:"—",deuda:57547,cuota:4738},
-          {nombre:"BHD Prest 0716",tasa:"15.75%",deuda:679833,cuota:16413},
-          {nombre:"BHD Prest 5281",tasa:"16.8%",deuda:490134,cuota:12841},
-          {nombre:"BHD Prest 9785",tasa:"18.0%",deuda:837973,cuota:22790},
-          {nombre:"Scotia cuotas",tasa:"20.0%",deuda:53780,cuota:3857}
+          {nombre:"Scotia Prest",tasa:"19.95%",deuda:346937,cuota:12896}
         ],
-        tarjetas: [
-          {nombre:"BHD T",tasa:"60%",deuda:89870,cuota:0},
-          {nombre:"BHD T USD",tasa:"60%",deuda:41123,cuota:0}
-        ],
-        calAmts: {c1:12896,c2:13724,c3:11616,c4:17017,c5:16693,c6:4738,c7:16413,c8:12841,c9:22790,c10:3857},
-        calDays: {c1:1,c2:6,c3:9,c4:12,c5:12,c6:15,c7:17,c8:20,c9:26,c10:28},
-        calNames: {c1:"Scotia Prest",c2:"BHD crediclicl",c3:"BHD Prest 6931",c4:"BHD Prest 2587",c5:"BHD Prest 3861",c6:"BHD Credimas",c7:"BHD Prest 0716",c8:"BHD Prest 5281",c9:"BHD Prest 9785",c10:"Scotia cuotas"},
+        tarjetas: [],
+        calAmts: {c1:12896},
+        calDays: {c1:1},
+        calNames: {c1:"Scotia Prest"},
         paid: {}
       };
-      try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); localStorage.setItem("finanzas_seed_feb_v1","1"); } catch(e){}
+      try { localStorage.setItem(SNAP, JSON.stringify(snapshots)); localStorage.setItem("finanzas_seed_feb_v2","1"); } catch(e){}
     }
   }
   function save(){ localStorage.setItem(STORE, JSON.stringify(expenses)); }
